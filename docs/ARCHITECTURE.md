@@ -7,13 +7,14 @@ Static site, no build step.
 - `script.js`: intro, running header, contents overlay, reveals, count-ups, the circuit and its flags, contact form.
 - `reveal.js`: the liquid stroke that opens the helmet. Decoration only.
 - `car3d.js`: the 3D car and the team radio in the technical spec. Without WebGL the flat drawing stays.
-- `hyperspeed.js`: the WebGL road behind every `[data-road]` section (cover, contact) and its pause button. Decoration only.
+- `tunnel.js`: the wind tunnel behind the cover and its pause button. Plain WebGL, no library. Decoration only.
+- `hyperspeed.js`: the WebGL road behind every `[data-road]` section (contact) and its pause button. Decoration only.
 
 ## Data flow
 ```
 intro ends -> script.js go() -> html.go class -> CSS plays the cover entrance
-                             -> "go" event    -> hyperspeed.js launches the road
-scroll speed / held pointer / launch -> one boost value -> speed, trail length, field of view
+                             -> "go" event    -> tunnel.js raises the wind; car3d.js and hyperspeed.js build their scenes
+scroll speed / held pointer / launch -> one wind (cover) or boost (contact) value
 contact form -> script.js validation -> api.web3forms.com -> Aditya's inbox
 ```
 

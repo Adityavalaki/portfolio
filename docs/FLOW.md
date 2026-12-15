@@ -3,8 +3,9 @@
 1. `index.html` inline script: adds `.js`, and `.intro-seen` on repeat visits.
 2. `script.js: finish()`: the intro ends once the page has loaded, or after 4 s at most, then calls `go()`.
 3. `style.css: .js.go`: the entrance animations run.
-4. `hyperspeed.js: start()`: builds the scene; `launch()` holds full boost for 0.9 s.
-5. `hyperspeed.js: frame()`: draws each frame; stops when the cover is off screen or paused.
+4. `tunnel.js: start()`: finds the portrait so the smoke can bend around it; `launch()` raises the wind for 0.9 s.
+5. `tunnel.js: frame()`: draws each frame; stops when the cover is off screen or paused.
+6. 1.2 s after the intro `car3d.js` builds the 3D car, and at 2.2 s `hyperspeed.js` builds the contact road. Both wait until they are on screen.
 
 ## Portrait
 1. `driver.webp` is the base and `helmet.webp` lies on top, from the first paint.
@@ -17,6 +18,6 @@
 3. `raceControl()` picks the flag: green while scrolling, VSC when stopped, blue when the car is over half a screen behind, chequered at the end.
 
 ## 3D car
-1. `car3d.js: start()` builds the car one screen before it is needed.
+1. `car3d.js: start()` builds the car while the visitor reads the cover.
 2. Pointing at a part, its numbered pin or its row sends a `part` event on `.tech`; `script.js` lights the row, `car3d.js` turns the car and plays the radio message.
 3. The radio text is read from the rows in `index.html`, so it is written once.

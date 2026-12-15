@@ -231,6 +231,7 @@ function start(fig, tech) {
   } catch (e) { return; }                              // no WebGL: the flat drawing stays
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
+  renderer.debug.checkShaderErrors = false;            // asking for errors makes the page wait for the compiler
 
   const stage = document.createElement('div');
   stage.className = 'stage';
@@ -294,7 +295,7 @@ function start(fig, tech) {
     return b;
   });
 
-  let width = 1, height = 1, lit = null, visible = false, raf = 0, last = 0;
+  let width = 1, height = 1, lit = null, visible = false, ready = false, raf = 0, last = 0;
   let yaw = -0.75, pitch = stage.clientWidth < stage.clientHeight ? 0.62 : 0.36, spin = 0, drag = null, open = 0;
   const ask = name => stage.dispatchEvent(new CustomEvent('ask', { bubbles: true, detail: name }));
   tech.addEventListener('part', e => {
@@ -382,7 +383,7 @@ function start(fig, tech) {
     });
     if (visible && !reduce) wake();
   }
-  function wake() { if (!raf && visible) raf = requestAnimationFrame(frame); }
+  function wake() { if (!raf && visible && ready) raf = requestAnimationFrame(frame); }
 
   new ResizeObserver(() => {
     width = stage.clientWidth;
@@ -397,15 +398,17 @@ function start(fig, tech) {
     visible = entries[entries.length - 1].isIntersecting;
     if (visible) { last = performance.now(); wake(); }
   }).observe(stage);
+  renderer.compileAsync(scene, camera).then(() => {    // then one frame out of sight, so arriving here costs nothing
+    ready = true;
+    last = performance.now();
+    if (!raf) raf = requestAnimationFrame(frame);
+  });
 }
 
 const tech = document.querySelector('.tech');
 const fig = tech && tech.querySelector('.tech__fig');
-if (fig) {                                             // built a screen before it is needed
-  const near = new IntersectionObserver(entries => {
-    if (!entries.some(e => e.isIntersecting)) return;
-    near.disconnect();
-    start(fig, tech);
-  }, { rootMargin: '100% 0px' });
-  near.observe(fig);
+if (fig) {                                             // built while the visitor reads the cover: mid-scroll it would freeze the page
+  const soon = () => setTimeout(() => start(fig, tech), 1200);
+  if (document.documentElement.classList.contains('go')) soon();
+  else document.addEventListener('go', soon, { once: true });
 }

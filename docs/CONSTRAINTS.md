@@ -7,8 +7,8 @@
 ## Never
 - Commit secrets, keys, tokens or .env contents.
 - Add a dependency without logging it in DEPENDENCIES.md.
-- Make content depend on WebGL or on hyperspeed.js.
+- Make content depend on WebGL or on any of the motion modules.
 
 ## Always
-- Respect reduced motion, and keep the pause button while the road moves.
-- Keep cover text readable at full boost (4.5:1, or 3:1 for the large intro text).
+- Respect reduced motion, and keep the pause button while the smoke or the road moves.
+- Keep cover text readable at full wind or boost (4.5:1, or 3:1 for the large intro text).

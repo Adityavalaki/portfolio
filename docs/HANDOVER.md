@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-15 (fourth change) — model: Claude Opus 5.5
+- Done: wind tunnel behind the cover instead of the road; the circuit car drives smoothly; the 3D scenes are built before the visitor scrolls.
+- In progress: nothing.
+- Broken or risky: the portrait shows real sponsor logos (ASSUMPTIONS 9). Not tried on a real phone, Safari or Firefox.
+- Next: try it on a real phone; write defense/portfolio-site.md in Aditya's own words; then merge to main.
+- Do not touch: the shade in `.road::after` (style.css). Without it the smoke is too bright behind the small text.
+
 ## 2026-12-15 (third change) — model: Claude Opus 5.5
 - Done: new portrait photo; liquid hover reveal; race flags; speed-limited car on the circuit; 3D car with team radio in the technical spec.
 - In progress: Aditya is choosing a new cover background from six ideas.

@@ -1,4 +1,4 @@
-/* Background for the cover and the contact section: a night road of light trails.
+/* Background for the contact section: a night road of light trails.
    Ported to plain JavaScript from the React Bits "Hyperspeed" component (https://reactbits.dev),
    Copyright (c) 2026 David Haz, MIT + Commons Clause: free to use inside a website, not to be
    resold or redistributed as a component. Full text: https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
@@ -357,6 +357,7 @@ function start(section) {
   } catch (e) { return; }               // no WebGL: plain ink is the fallback
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
+  renderer.debug.checkShaderErrors = false;  // asking for errors makes the page wait for the compiler
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   box.appendChild(renderer.domElement);
@@ -516,7 +517,7 @@ function start(section) {
   let boost = 0, held = false, launchUntil = 0;
   let fov = FOV, fovVelocity = 0;
   let steerX = 0, steerY = 0, pointerX = 0, pointerY = 0;
-  let visible = true, paused = false, resized = true;
+  let visible = false, paused = false, resized = true, ready = false;
   let raf = 0, last = 0, lastScroll = scrollY;
   const look = new THREE.Vector3();
 
@@ -581,16 +582,21 @@ function start(section) {
     if (!reduce) wake();
   }
   function wake() {
-    if (!raf && visible && !paused) raf = requestAnimationFrame(frame);
+    if (!raf && visible && ready && !paused) raf = requestAnimationFrame(frame);
   }
-  const redraw = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const redraw = () => { if (!raf && ready) raf = requestAnimationFrame(frame); };
 
   new ResizeObserver(() => { resized = true; redraw(); }).observe(box);
+  renderer.compileAsync(scene, camera).then(() => {   // then one frame out of sight, so arriving here costs nothing
+    ready = true;
+    last = performance.now();
+    redraw();
+  });
   if (reduce) return;                   // reduced motion: one still frame, redrawn only on resize
 
   new IntersectionObserver(entries => {
     visible = entries[entries.length - 1].isIntersecting;
-    if (visible) { last = performance.now(); lastScroll = scrollY; wake(); }
+    if (visible) { last = performance.now(); launchUntil = last + 900; lastScroll = scrollY; wake(); }
   }).observe(box);
 
   section.addEventListener('pointerdown', e => {
@@ -613,17 +619,9 @@ function start(section) {
     lastScroll = scrollY;
     wake();
   });
-
-  // script.js adds .go when the intro lifts; whichever file runs second starts the launch.
-  const launch = () => { launchUntil = performance.now() + 900; };
-  if (document.documentElement.classList.contains('go')) launch();
-  else document.addEventListener('go', launch, { once: true });
 }
 
-// Each road is built when its section is about a screen away, so a visitor who never reaches the end never pays for it.
-const near = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (!entry.isIntersecting) return;
-  near.unobserve(entry.target);
-  start(entry.target);
-}), { rootMargin: '100% 0px' });
-document.querySelectorAll('[data-road]').forEach(section => near.observe(section));
+// Built while the visitor reads the cover, after the 3D car: mid-scroll it would freeze the page for a moment.
+const soon = () => setTimeout(() => document.querySelectorAll('[data-road]').forEach(start), 2200);
+if (document.documentElement.classList.contains('go')) soon();
+else document.addEventListener('go', soon, { once: true });

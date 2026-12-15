@@ -1,4 +1,4 @@
-/* Race Programme — page behaviour. Plain JavaScript, no dependencies (the road is hyperspeed.js).
+/* Race Programme — page behaviour. Plain JavaScript, no dependencies (the moving pictures are modules of their own).
    The page is complete without it; this adds the running header, contents
    overlay, scroll-linked type, reveals, the spec drawing links, copy and the form. */
 (function () {
@@ -10,7 +10,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
 
-  /* Lights out: the cover assembles (CSS) and the road launches (hyperspeed.js). */
+  /* Lights out: the cover assembles (CSS) and the wind picks up (tunnel.js). */
   function go() {
     doc.documentElement.classList.add('go');
     doc.dispatchEvent(new Event('go'));
@@ -192,7 +192,11 @@
     svg.setAttribute('class', 'circuit');
     svg.setAttribute('aria-hidden', 'true');
     main.insertBefore(svg, main.firstChild);
-    var lane, points, length, car, done, tail, at = 0, speed = 0, facing = 0, carRaf = 0, carLast = 0;
+    // The car has a small layer of its own. Moving it inside the track would lay out the whole page-high drawing every frame.
+    var car = svg.cloneNode();
+    car.setAttribute('class', 'circuit circuit__car');
+    if (!reduce) main.insertBefore(car, svg.nextSibling);
+    var lane, points, length, done, fresh, tail, painted, at = 0, want = 0, trackTop = 0, speed = 0, heading = 0, facing = 0, steer = 90, carRaf = 0, carLast = 0;
 
     // a 2020s car from above: front wing, nose, suspension, halo, sidepods, floor, rear wing
     var both = function (f) { return f(-1) + f(1); };
@@ -233,6 +237,7 @@
       svg.setAttribute('width', W);
       svg.setAttribute('height', H);
       svg.style.top = top + 'px';
+      trackTop = top;
       var path = function (cls, data, width) { return '<path class="circuit__' + cls + '" d="' + data + '"' + (width ? ' stroke-width="' + width + '"' : '') + '/>'; };
       var kerbW = Math.max(2, w * 0.13);
       svg.innerHTML = path('edge', d, w + 3) + path('road', d, w) + path('mid', d) +
@@ -242,54 +247,77 @@
           var q = w / 6;
           return '<rect x="' + (x - w / 2 + i % 6 * q) + '" y="' + (H - 34 + (i / 6 | 0) * q) + '" width="' + q + '" height="' + q + '" fill="' + ((i + (i / 6 | 0)) % 2 ? '#f7f7f4' : '#111214') + '"/>';
         }).join('') +
-        (reduce ? '' : path('done', d) + path('tail', d, Math.max(3, w * 0.16)) +
-        // the car is drawn for a 44px track, pointing right
-        '<g class="circuit__car"><g transform="scale(' + Math.max(0.42, w / 44) * 1.25 + ')">' + CAR + '</g></g>');
+        (reduce ? '' : path('done', d) + path('done circuit__fresh', '') + path('tail', '', Math.max(3, w * 0.16)));
       if (reduce) return;                        // reduced motion: the track is drawn, nothing drives
       lane = $('.circuit__road', svg);
       done = $('.circuit__done', svg);
       tail = $('.circuit__tail', svg);
-      car = $('.circuit__car', svg);
+      fresh = $('.circuit__fresh', svg);
+      painted = -1;
+      car.style.top = top + 'px';                // drawn for a 44px track, pointing right
+      car.innerHTML = '<g transform="scale(' + Math.max(0.42, w / 44) * 1.25 + ')">' + CAR + '</g>';
       length = lane.getTotalLength();
       points = [];
-      for (var l = 0; l <= length; l += 8) points.push(lane.getPointAtLength(l).y);
+      for (var l = 0; l < length + 8; l += 8) points.push(lane.getPointAtLength(Math.min(l, length)));
       at = Math.min(at, length);
       drive();
     };
 
-    // Lap distance at a given height on the page. Height never decreases along the track, so halve towards it.
+    // Lap distance at a given height on the page, and back. Height never decreases along the track, so halve towards it.
+    // Everything reads between these 8px samples: asking the browser for points on the path every frame is slow.
     var lapAt = function (y) {
       var lo = 0, hi = points.length - 1;
-      while (lo < hi) { var m = (lo + hi + 1) >> 1; if (points[m] <= y) lo = m; else hi = m - 1; }
-      return lo * 8;
+      while (lo < hi) { var m = (lo + hi + 1) >> 1; if (points[m].y <= y) lo = m; else hi = m - 1; }
+      var rise = (points[lo + 1] || points[lo]).y - points[lo].y;
+      return Math.min(length, 8 * (lo + (rise > 0 ? Math.min(1, Math.max(0, (y - points[lo].y) / rise)) : 0)));
     };
-    var goal = function () { return lapAt((window.scrollY || 0) + window.innerHeight * 0.55 - parseFloat(svg.style.top)); };
-    var height = function (l) { return points[Math.min(points.length - 1, l / 8 | 0)]; };
-    if (!reduce) lag = function () { return points ? height(goal()) - height(at) : 0; };
+    var along = function (l) {
+      l = Math.min(length, Math.max(0, l)) / 8;
+      var i = l | 0, p = points[i], q = points[i + 1] || p;
+      return { x: p.x + (q.x - p.x) * (l - i), y: p.y + (q.y - p.y) * (l - i) };
+    };
+    var height = function (l) { return along(l).y; };
+    var stretch = function (from, to) {          // the piece of track between two lap distances
+      var a = along(from), d = 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1);
+      for (var i = (from / 8 | 0) + 1; i * 8 < to; i++) d += 'L' + points[i].x.toFixed(1) + ' ' + points[i].y.toFixed(1);
+      a = along(to);
+      return d + 'L' + a.x.toFixed(1) + ' ' + a.y.toFixed(1);
+    };
+    var goal = function () { return lapAt((window.scrollY || 0) + window.innerHeight * 0.55 - trackTop); };
+    if (!reduce) lag = function () { return points ? height(want) - height(at) : 0; };
 
     var step = function (now) {
       var dt = Math.min(0.05, (now - carLast) / 1000);
       var vh = window.innerHeight;
       carLast = now;
-      var want = goal();
+      want = goal();
       // after a jump through the menu, join the track two screens away instead of driving all of it
       at = Math.min(Math.max(at, lapAt(height(want) - vh * 2)), Math.max(want, lapAt(height(want) + vh * 2)));
-      var a = lane.getPointAtLength(Math.max(0, at - 4)), b = lane.getPointAtLength(Math.min(length, at + 4));
       // The car has a top speed, so a reader in a hurry leaves it behind. The straights across the page are quicker:
       // they cover no height, and at road speed they alone would bring out the blue flag.
-      var top = vh * 1.3 * (Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 2.8 : 1);
-      speed += (Math.max(-top, Math.min(top, (want - at) * 5)) - speed) * (1 - Math.exp(-8 * dt));
-      at += Math.abs(speed * dt) > Math.abs(want - at) ? want - at : speed * dt;
-      if (Math.abs(want - at) < 0.5) { at = want; speed = 0; }
-      if (at !== want) facing += ((want < at ? 180 : 0) - facing) * (1 - Math.exp(-10 * dt)); // it turns round to drive back up
-      var p = lane.getPointAtLength(at);
-      car.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + facing).toFixed(1) + ')');
-      done.setAttribute('stroke-dasharray', at.toFixed(1) + ' ' + length);
+      // Looking 90px each way blends the two speeds, and brakes for a corner: there the two points sit closer together.
+      var back90 = along(at - 90), front90 = along(at + 90);
+      var wide = Math.abs(front90.x - back90.x) / 180, straight = Math.min(1, Math.hypot(wide, (front90.y - back90.y) / 180));
+      var top = vh * 1.3 * (1 + 1.8 * wide) * Math.max(0.6, straight);
+      // 16 is 4 times 4: the car brakes to a stop without overshooting, and never changes speed at once
+      speed += (Math.max(-top, Math.min(top, (want - at) * 4)) - speed) * (1 - Math.exp(-16 * dt));
+      at = Math.min(length, Math.max(0, at + speed * dt));
+      var parked = Math.abs(want - at) < 0.3 && Math.abs(speed) < 4;
+      if (parked) speed = 0;
+      // it only turns round for a real drive back up; a small step back is done in reverse
+      if (Math.abs(want - at) > 160) heading = want < at ? 180 : 0;
+      facing += (heading - facing) * (1 - Math.exp(-6 * dt));
+      var a = along(at - 16), b = along(at + 16), p = along(at); // 32px is about the car's wheelbase, so it leans into corners
+      var turn = (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - steer + 540) % 360 - 180; // the short way round: due left is both 180 and -180
+      steer += turn * (1 - Math.exp(-13 * dt));
+      car.style.transform = 'translate(' + p.x.toFixed(2) + 'px,' + p.y.toFixed(2) + 'px) rotate(' + (steer + facing).toFixed(2) + 'deg)';
+      var whole = Math.floor(at / 400) * 400;    // the long line moves on every 400px; a short one fills in up to the car
+      if (whole !== painted) done.setAttribute('stroke-dasharray', (painted = whole) + ' ' + length);
+      fresh.setAttribute('d', stretch(whole, at));
       var glow = Math.min(at, 34 + Math.max(0, speed) * 0.16); // the light trail grows with speed
-      tail.setAttribute('stroke-dasharray', glow.toFixed(1) + ' ' + length);
-      tail.setAttribute('stroke-dashoffset', (glow - at).toFixed(1));
+      tail.setAttribute('d', stretch(at - glow, at));
       raceControl();
-      carRaf = at === want ? 0 : requestAnimationFrame(step);
+      carRaf = parked && Math.abs(heading - facing) + Math.abs(turn) < 0.5 ? 0 : requestAnimationFrame(step);
     };
     var drive = function () {
       if (carRaf || !points) return;

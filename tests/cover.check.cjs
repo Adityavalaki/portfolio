@@ -7,16 +7,16 @@ const { chromium } = require('playwright-core');
   const open = async options => {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options })).newPage();
     page.on('pageerror', e => { throw e; });
-    await page.addInitScript(() => { // a still road means no draw calls; screenshots alone differ by dithering
-      const gl = WebGL2RenderingContext.prototype, draw = gl.drawElementsInstanced;
+    await page.addInitScript(() => { // still smoke means no draw calls; screenshots alone differ by dithering
+      const gl = WebGLRenderingContext.prototype, draw = gl.drawArrays;
       window.draws = 0;
-      gl.drawElementsInstanced = function (...a) { window.draws++; return draw.apply(this, a); };
+      gl.drawArrays = function (...a) { window.draws++; return draw.apply(this, a); };
     });
     await page.goto('http://127.0.0.1:8123/');
     await page.waitForTimeout(5500);    // intro, launch and entrance are over
     return page;
   };
-  const clip = { x: 560, y: 470, width: 170, height: 300 };   // road only, no copy
+  const clip = { x: 560, y: 470, width: 170, height: 300 };   // smoke only, no copy
   const moves = async page => {
     const before = await page.screenshot({ clip });
     const drawn = await page.evaluate(() => window.draws);
@@ -25,7 +25,7 @@ const { chromium } = require('playwright-core');
   };
 
   let page = await open({});
-  assert(await moves(page), 'the road moves');
+  assert(await moves(page), 'the smoke moves');
   await page.click('.cover .road__pause');
   await page.waitForTimeout(200);
   assert(!await moves(page), 'the pause button freezes it');

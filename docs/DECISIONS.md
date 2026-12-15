@@ -79,3 +79,21 @@ Chosen: 3
 Why: each part is its own group, so it can be highlighted and named. No licence question, no multi-megabyte download.
 Trade-off: simpler surfaces than a modelled car.
 Revisit if: a licensed model with separate parts is available.
+
+## D-010: A wind tunnel behind the cover, the road only at the end
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: Aditya picked "Wind tunnel" from six live ideas (sparks, rain, start lights, live timing and slipstream were the others).
+Options:   1) wind tunnel on the cover, road behind contact  2) wind tunnel in both places  3) remove the road
+Chosen: 1
+Why: Aditya asked about the home screen only. The smoke bends around the portrait, so cover and portrait read as one picture. It needs no library.
+Trade-off: two backgrounds to look after.
+Revisit if: the road no longer fits next to the wind tunnel. Then option 3 also removes hyperspeed.js.
+
+## D-011: The car on its own layer, the 3D scenes built early
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: the car jerked. It overshot and snapped to a stop, changed speed at once in corners, moved in 8px steps, and the page froze while 3D scenes were built mid-scroll.
+Options:   1) only soften the car's motion  2) also remove the work that blocked each frame
+Chosen: 2
+Why: measured at reading speed, the 95th percentile speed jump per frame fell from 928 to about 130 px/s, the fastest turn in normal scrolling from over 3000 to about 800 degrees/s, and the 95th percentile frame from 28 to 14-21 ms.
+Trade-off: the 3D car and the contact road are built 1 to 2 s after the intro even if the visitor never scrolls there. They draw nothing until they are on screen.
+Revisit if: weak phones stutter on the cover. Then go back to building them near their section.
