@@ -118,3 +118,12 @@ The engine cover is now closed with a window in it, so the car looks whole and e
 Pieces that share a paint are joined into one to keep the richer car affordable.
 Trade-off: about 15% slower: 89 fps against 105 for the old car on the laptop's integrated graphics (average of 8 and 4 loads, run in turns). car3d.js grew from 24 to 38 KB.
 Revisit if: a licensed model with separate parts is available.
+
+## D-014: Drop the effects that froze the scroll
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: the page paused for 0.1 to 0.45 s at the same places on every first visit (bugs/BUG-001.md).
+Options:   1) draw every effect once behind the start lights  2) replace the costly effects with cheap ones that look the same
+Chosen: 2 for the top bar and the flag; for the portrait's glow, will-change, which has it drawn during the start lights
+Why: the browser skips what it cannot see, so drawing effects early behind the loader is not reliable. The replacements look nearly the same.
+Trade-off: the top bar is solid, no longer slightly see-through; the waving cloth has no shadow, its message still has one.
+Revisit if: a new effect brings a pause back.

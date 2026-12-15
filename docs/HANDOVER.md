@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-15 (seventh change) — model: Claude Opus 5.5
+- Done: the scrolling pauses are fixed, in style.css only (bugs/BUG-001.md).
+- In progress: nothing.
+- Broken or risky: real sponsor logos (ASSUMPTIONS 9). Not tried on a real phone, Safari or Firefox.
+- Next: try a real phone; write defense/portfolio-site.md in Aditya's own words; then merge to main.
+- Do not touch: no backdrop-filter, and no filter on anything that contains moving parts. They bring the pauses back.
+
 ## 2026-12-15 (sixth change) — model: Claude Opus 5.5
 - Done: the 3D car in the technical spec is rebuilt: smooth bodywork, lacquered paint with Aditya's name, a window onto the engine, real shadows.
 - In progress: nothing.
