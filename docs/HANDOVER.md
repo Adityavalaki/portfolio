@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-15 (sixth change) — model: Claude Opus 5.5
+- Done: the 3D car in the technical spec is rebuilt: smooth bodywork, lacquered paint with Aditya's name, a window onto the engine, real shadows.
+- In progress: nothing.
+- Broken or risky: fast scrolling still pauses for 0.2 to 0.45 s at four places (scroll 120, 240, 960 and 6000 on a 1440 px screen). It happens without the 3D car too; cause not found. Real sponsor logos (ASSUMPTIONS 9). Not tried on a real phone, Safari or Firefox.
+- Next: find those pauses; try a real phone; write defense/portfolio-site.md in Aditya's own words; then merge to main.
+- Do not touch: the order of the triangles in loft() (car3d.js). Reversed, the body turns inside out and its text reads backwards.
+
 ## 2026-12-15 (fifth change) — model: Claude Opus 5.5
 - Done: the loading screen is an F1 start: five red lights, then lights out.
 - In progress: nothing.

@@ -18,6 +18,6 @@
 3. `raceControl()` picks the flag: green while scrolling, VSC when stopped, blue when the car is over half a screen behind, chequered at the end.
 
 ## 3D car
-1. `car3d.js: start()` builds the car while the visitor reads the cover.
+1. `car3d.js: start()` builds the car while the visitor reads the cover. The engine cover is closed, with a window; it lifts when the power unit is called.
 2. Pointing at a part, its numbered pin or its row sends a `part` event on `.tech`; `script.js` lights the row, `car3d.js` turns the car and plays the radio message.
 3. The radio text is read from the rows in `index.html`, so it is written once.

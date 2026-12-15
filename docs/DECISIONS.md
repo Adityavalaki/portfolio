@@ -107,3 +107,14 @@ Why: the loading screen must appear before anything else has loaded, and CSS opa
 The lights stay on until the page is ready, so they report progress and are not only a delay.
 Trade-off: at least 2.5 s on the first visit in a tab, about the same as before. Later page loads in that tab skip it.
 Revisit if: visitors find it slow. Shorten the 0.36 s between lights in style.css.
+
+## D-013: The 3D car rebuilt, still in code
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: Aditya asked for a better-looking car. The old one had flat panels, a floating engine cover, and body skins that were inside out.
+Options:   1) polish the old model  2) rebuild the shapes, paint and light in code  3) download a modelled car
+Chosen: 2
+Why: the faults were in the shapes, so polish would not hide them. Model files bring licences, team trademarks and megabytes, and rarely come split into our six parts.
+The engine cover is now closed with a window in it, so the car looks whole and every component can still be seen.
+Pieces that share a paint are joined into one to keep the richer car affordable.
+Trade-off: about 15% slower: 89 fps against 105 for the old car on the laptop's integrated graphics (average of 8 and 4 loads, run in turns). car3d.js grew from 24 to 38 KB.
+Revisit if: a licensed model with separate parts is available.
