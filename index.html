@@ -24,11 +24,11 @@
 </head>
 
 <body>
-  <!-- Loading intro: one line, and a racing line that doubles as the progress bar -->
+  <!-- Loading intro: five start lights. They stay on until the page is ready, then go out together. -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader__in">
+      <div class="loader__gantry"><i></i><i></i><i></i><i></i><i></i></div>
       <p class="loader__line"><span class="loader__a">Data &amp; ML by profession</span><span class="loader__sep">·</span><span class="loader__b">Formula 1 fan at heart</span></p>
-      <span class="loader__track"><i class="loader__lap"></i></span>
     </div>
   </div>
 
@@ -63,8 +63,9 @@
 <main id="main">
 
   <section class="cover" aria-labelledby="coverTitle">
+    <div class="road" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="cover__meta cap"><span>Gujarat, India</span><span class="status"><i aria-hidden="true"></i>Open to internships &amp; entry-level roles</span><span class="cover__meta-r">Portfolio</span></div>
+      <div class="cover__meta cap"><span>Gujarat, India</span><span class="status"><i aria-hidden="true"></i>Open to internships &amp; entry-level roles</span><button class="road__pause" type="button" hidden>Pause motion</button></div>
       <h1 class="cover__title" id="coverTitle"><span class="cover__l1" data-drift="-1">Aditya</span><span class="cover__l2" data-drift="1">Valaki</span></h1>
       <div class="cover__grid">
         <div class="cover__deck">
@@ -73,7 +74,7 @@
             <a class="btn" href="#projects">See the work</a>
             <a class="link" href="https://github.com/Adityavalaki" target="_blank" rel="noopener noreferrer">GitHub <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             <a class="link" href="https://www.linkedin.com/in/aditya-j-valaki/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-            <span class="cv"><span class="cv__label">Curriculum vitae</span><a class="link" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link" href="Aditya_Valaki_CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
+            <span class="cv"><span class="cv__label">Curriculum vitae</span><a class="link" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link" href="Aditya_Valaki__CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
           </div>
           <nav aria-label="Contents">
             <p class="cap toc__label">In this issue</p>
@@ -82,7 +83,11 @@
         </div>
         <figure class="cover__photo" data-parallax>
           <span class="cover__block" aria-hidden="true"></span>
-          <img src="assets/cover.webp" alt="Portrait of Aditya Valaki" width="960" height="1056" fetchpriority="high">
+          <!-- The photo is the base and the helmet lies on top. reveal.js opens the helmet along the stroke of the pointer. -->
+          <div class="suit" id="suit">
+            <img src="assets/driver.webp" alt="Portrait of Aditya Valaki in a racing suit" width="960" height="1056" fetchpriority="high">
+            <img class="suit__helmet" src="assets/helmet.webp" alt="" width="960" height="1056" fetchpriority="high">
+          </div>
           <figcaption class="cap">Aditya Valaki · B.Tech IT, GCET Anand</figcaption>
         </figure>
       </div>
@@ -91,7 +96,7 @@
 
   <section class="figures" aria-label="By the numbers">
     <div class="wrap">
-      <ul class="figures__row"><li><span class="figures__v"><span class="figures__g">0</span>5</span><span class="cap">Projects shipped</span></li><li><span class="figures__v"><span class="figures__g">0</span>3</span><span class="cap">Internships</span></li><li><span class="figures__v"><span class="figures__g">20</span>23</span><span class="cap">Started B.Tech</span></li></ul>
+      <ul class="figures__row"><li><span class="figures__v"><span class="figures__g">0</span>7</span><span class="cap">Projects shipped</span></li><li><span class="figures__v"><span class="figures__g">0</span>3</span><span class="cap">Internships</span></li><li><span class="figures__v"><span class="figures__g">20</span>23</span><span class="cap">Started B.Tech</span></li></ul>
     </div>
   </section>
 
@@ -216,6 +221,22 @@
             <ul class="tags"><li>Python</li><li>NLP</li><li>TF-IDF</li><li>scikit-learn</li></ul>
             <div class="item__links"><a class="link" href="https://github.com/Adityavalaki/fakeshield" target="_blank" rel="noopener noreferrer">Code <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
           </div>
+        </li><li class="item rv" data-project="f1-race-strategy">
+          <span class="item__n">06</span>
+          <div class="item__body">
+            <h3 class="item__title">F1 Race Strategy Analysis</h3>
+            <p>Big data study of pit stop timing across 59 dry races (2022–2024). Pitting first from within 1 s of the car ahead worked 72% of the time, against 31% from 2–3 s back, and a random forest predicts the laps left to the next stop on unseen races with an average error of 4.99 laps, 19% better than the strongest simple rule.</p>
+            <ul class="tags"><li>Python</li><li>FastF1</li><li>Pandas</li><li>scikit-learn</li><li>statsmodels</li></ul>
+            <div class="item__links"><a class="link" href="https://github.com/Adityavalaki/F1-Race-Strategy-Analysis" target="_blank" rel="noopener noreferrer">Code <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+          </div>
+        </li><li class="item rv" data-project="pawport">
+          <span class="item__n">07</span>
+          <div class="item__body">
+            <h3 class="item__title">Pawport</h3>
+            <p>Responsive puppy-finder site in React, built from a reference design: filters kept in the page address, one template for every puppy page, a searchable FAQ, checked enquiry forms and a mascot that walks along as you scroll.</p>
+            <ul class="tags"><li>React</li><li>Vite</li><li>React Router</li><li>Tailwind CSS</li></ul>
+            <div class="item__links"><a class="link" href="https://puppy-website-clone-xi.vercel.app" target="_blank" rel="noopener noreferrer">Live site <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link" href="https://github.com/Adityavalaki/puppy-website-clone" target="_blank" rel="noopener noreferrer">Code <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+          </div>
         </li></ol>
     </div>
   </section>
@@ -225,7 +246,7 @@
       
       <header class="sec__head rv">
         <h2 class="sec__title" id="spec-title"><span class="sec__no">04</span><span class="sec__name">Technical specification</span></h2>
-        <p class="sec__deck">56 skills, filed the way an engineer files a car: by the part that does the same job. Point at a part or a row to match them up.</p>
+        <p class="sec__deck">56 skills, filed the way an engineer files a car: by the part that does the same job. Point at a part of the car to hear about it on the team radio.</p>
       </header>
       <div class="tech">
         <figure class="tech__fig rv">
@@ -243,7 +264,7 @@
           <g class="part" data-part="ml"><rect x="68" y="66" width="264" height="26" rx="3"/><rect x="60" y="56" width="10" height="44"/><rect x="330" y="56" width="10" height="44"/><rect x="108" y="686" width="184" height="30" rx="3"/><rect x="100" y="676" width="10" height="48"/><rect x="290" y="676" width="10" height="48"/></g>
           <g class="callout" data-part="languages"><polyline points="200,492 352,492"/><circle cx="200" cy="492" r="3"/><circle class="callout__dot" cx="366" cy="492" r="14"/><text x="366" y="496.5">1</text></g><g class="callout" data-part="ml"><polyline points="334,79 352,140"/><circle cx="334" cy="79" r="3"/><circle class="callout__dot" cx="366" cy="140" r="14"/><text x="366" y="144.5">2</text></g><g class="callout" data-part="bi"><polyline points="140,450 48,450"/><circle cx="140" cy="450" r="3"/><circle class="callout__dot" cx="34" cy="450" r="14"/><text x="34" y="454.5">3</text></g><g class="callout" data-part="web"><polyline points="204,236 48,262"/><circle cx="204" cy="236" r="3"/><circle class="callout__dot" cx="34" cy="262" r="14"/><text x="34" y="266.5">4</text></g><g class="callout" data-part="tools"><polyline points="111,612 48,612"/><circle cx="111" cy="612" r="3"/><circle class="callout__dot" cx="34" cy="612" r="14"/><text x="34" y="616.5">5</text></g><g class="callout" data-part="soft"><polyline points="216,330 352,330"/><circle cx="216" cy="330" r="3"/><circle class="callout__dot" cx="366" cy="330" r="14"/><text x="366" y="334.5">6</text></g>
         </svg>
-          <figcaption class="cap">Fig. 1 · Plan view, not to scale</figcaption>
+          <figcaption class="cap">Fig. 1 · Drag to turn the car, point at a part to call it up</figcaption>
         </figure>
         <ol class="tech__list"><li class="tech__row rv" data-part="languages" tabindex="0">
             <span class="tech__n" aria-hidden="true">1</span>
@@ -292,11 +313,12 @@
     </div>
   </section>
 
-  <section class="back" id="contact" data-name="Get in touch" data-n="5" aria-labelledby="contact-title">
+  <section class="back" data-road id="contact" data-name="Get in touch" data-n="5" aria-labelledby="contact-title">
+    <div class="road" aria-hidden="true"></div>
     <div class="wrap">
       <div class="back__grid">
         <div class="back__copy">
-          <p class="cap back__kicker">05 · Get in touch</p>
+          <p class="cap back__kicker">05 · Get in touch <button class="road__pause" type="button" hidden>Pause motion</button></p>
           <h2 class="back__title" id="contact-title">Let's talk.</h2>
           <p class="back__lead">Open to internships and entry-level roles in data analytics, data science, and AI and machine learning.</p>
         </div>
@@ -309,7 +331,7 @@
             <li><a class="link link--light" href="https://github.com/Adityavalaki" target="_blank" rel="noopener noreferrer">GitHub <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
             <li><a class="link link--light" href="https://instagram.com/_._adivalaki.11" target="_blank" rel="noopener noreferrer">Instagram <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
           </ul>
-          <span class="cv cv--light"><span class="cv__label">Curriculum vitae</span><a class="link link--light" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link link--light" href="Aditya_Valaki_CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
+          <span class="cv cv--light"><span class="cv__label">Curriculum vitae</span><a class="link link--light" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link link--light" href="Aditya_Valaki__CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
         </div>
       </div>
       <form class="form" id="contactForm" action="https://api.web3forms.com/submit" method="post" novalidate>
@@ -329,6 +351,10 @@
 </main>
 
   <script src="script.js"></script>
+  <script type="module" src="reveal.js"></script>
+  <script type="module" src="tunnel.js"></script>
+  <script type="module" src="hyperspeed.js"></script>
+  <script type="module" src="car3d.js"></script>
 </body>
 
 </html>
