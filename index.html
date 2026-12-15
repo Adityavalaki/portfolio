@@ -85,12 +85,10 @@
         </div>
         <figure class="cover__photo" data-parallax>
           <span class="cover__block" aria-hidden="true"></span>
-          <!-- The real photo is the base. script.js dresses it in the suit and helmet, then a lens under the cursor shows it again. -->
+          <!-- The photo is the base and the helmet lies on top. reveal.js opens the helmet along the stroke of the pointer. -->
           <div class="suit" id="suit">
-            <img class="suit__real" src="assets/cover.webp" alt="Portrait of Aditya Valaki" width="960" height="1056" fetchpriority="high">
-            <img class="suit__on" src="assets/suit.webp" alt="" width="960" height="1056">
-            <img class="suit__race" src="assets/race.webp" alt="" width="960" height="1056">
-            <span class="suit__ring" aria-hidden="true"></span>
+            <img src="assets/driver.webp" alt="Portrait of Aditya Valaki in a racing suit" width="960" height="1056" fetchpriority="high">
+            <img class="suit__helmet" src="assets/helmet.webp" alt="" width="960" height="1056" fetchpriority="high">
           </div>
           <figcaption class="cap">Aditya Valaki · B.Tech IT, GCET Anand</figcaption>
         </figure>
@@ -234,7 +232,7 @@
       
       <header class="sec__head rv">
         <h2 class="sec__title" id="spec-title"><span class="sec__no">04</span><span class="sec__name">Technical specification</span></h2>
-        <p class="sec__deck">56 skills, filed the way an engineer files a car: by the part that does the same job. Point at a part or a row to match them up.</p>
+        <p class="sec__deck">56 skills, filed the way an engineer files a car: by the part that does the same job. Point at a part of the car to hear about it on the team radio.</p>
       </header>
       <div class="tech">
         <figure class="tech__fig rv">
@@ -252,7 +250,7 @@
           <g class="part" data-part="ml"><rect x="68" y="66" width="264" height="26" rx="3"/><rect x="60" y="56" width="10" height="44"/><rect x="330" y="56" width="10" height="44"/><rect x="108" y="686" width="184" height="30" rx="3"/><rect x="100" y="676" width="10" height="48"/><rect x="290" y="676" width="10" height="48"/></g>
           <g class="callout" data-part="languages"><polyline points="200,492 352,492"/><circle cx="200" cy="492" r="3"/><circle class="callout__dot" cx="366" cy="492" r="14"/><text x="366" y="496.5">1</text></g><g class="callout" data-part="ml"><polyline points="334,79 352,140"/><circle cx="334" cy="79" r="3"/><circle class="callout__dot" cx="366" cy="140" r="14"/><text x="366" y="144.5">2</text></g><g class="callout" data-part="bi"><polyline points="140,450 48,450"/><circle cx="140" cy="450" r="3"/><circle class="callout__dot" cx="34" cy="450" r="14"/><text x="34" y="454.5">3</text></g><g class="callout" data-part="web"><polyline points="204,236 48,262"/><circle cx="204" cy="236" r="3"/><circle class="callout__dot" cx="34" cy="262" r="14"/><text x="34" y="266.5">4</text></g><g class="callout" data-part="tools"><polyline points="111,612 48,612"/><circle cx="111" cy="612" r="3"/><circle class="callout__dot" cx="34" cy="612" r="14"/><text x="34" y="616.5">5</text></g><g class="callout" data-part="soft"><polyline points="216,330 352,330"/><circle cx="216" cy="330" r="3"/><circle class="callout__dot" cx="366" cy="330" r="14"/><text x="366" y="334.5">6</text></g>
         </svg>
-          <figcaption class="cap">Fig. 1 · Plan view, not to scale</figcaption>
+          <figcaption class="cap">Fig. 1 · Drag to turn the car, point at a part to call it up</figcaption>
         </figure>
         <ol class="tech__list"><li class="tech__row rv" data-part="languages" tabindex="0">
             <span class="tech__n" aria-hidden="true">1</span>
@@ -339,7 +337,9 @@
 </main>
 
   <script src="script.js"></script>
+  <script type="module" src="reveal.js"></script>
   <script type="module" src="hyperspeed.js"></script>
+  <script type="module" src="car3d.js"></script>
 </body>
 
 </html>

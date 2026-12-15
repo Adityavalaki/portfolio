@@ -143,63 +143,71 @@
     });
   }
 
-  /* ---------- the portrait: suit up, then a lens shows the photo under the suit ---------- */
-  var suit = $('#suit');
-  if (suit) {
-    var lens = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0, raf: 0, timer: 0 };
-    var lensDraw = function () {
-      var k = reduce ? 1 : 0.2;
-      lens.x += (lens.tx - lens.x) * k;
-      lens.y += (lens.ty - lens.y) * k;
-      lens.r += (lens.tr - lens.r) * (reduce ? 1 : 0.16);
-      var still = Math.abs(lens.tr - lens.r) + Math.abs(lens.tx - lens.x) + Math.abs(lens.ty - lens.y) < 0.5;
-      if (still) { lens.x = lens.tx; lens.y = lens.ty; lens.r = lens.tr; }
-      suit.style.setProperty('--x', lens.x.toFixed(1) + 'px');
-      suit.style.setProperty('--y', lens.y.toFixed(1) + 'px');
-      suit.style.setProperty('--r', lens.r.toFixed(1) + 'px');
-      suit.classList.toggle('is-lens', lens.r > 1);
-      lens.raf = still ? 0 : requestAnimationFrame(lensDraw);
-    };
-    var lensTo = function (x, y, open) {
-      if (open && lens.r < 1) { lens.x = x; lens.y = y; } // open where the pointer is, do not fly in
-      lens.tx = x;
-      lens.ty = y;
-      lens.tr = open ? suit.clientWidth * 0.21 : 0;
-      if (!lens.raf) lens.raf = requestAnimationFrame(lensDraw);
-    };
-    var lensAt = function (e) {
-      var r = suit.getBoundingClientRect();
-      clearTimeout(lens.timer);
-      lensTo(e.clientX - r.left, e.clientY - r.top, true);
-    };
-    var lensClose = function () { lensTo(lens.tx, lens.ty, false); };
-    // Suit up only when both pictures can be shown; until then, or if one fails, the plain photo stays.
-    Promise.all($$('.suit__on, .suit__race', suit).map(function (img) { return img.decode(); })).then(function () {
-      suit.classList.add('is-suited');
-      suit.addEventListener('pointermove', lensAt);
-      suit.addEventListener('pointerdown', lensAt);
-      suit.addEventListener('pointerleave', function (e) { // a finger covers what it touches, so hold the view a moment
-        clearTimeout(lens.timer);
-        lens.timer = setTimeout(lensClose, e.pointerType === 'mouse' ? 0 : 1500);
-      });
-      $('.suit__race', suit).addEventListener('animationend', function () { // one glimpse, so people know to try it
-        if (reduce || lens.r || lens.raf) return;
-        lensTo(suit.clientWidth * 0.51, suit.clientHeight * 0.34, true);
-        lens.timer = setTimeout(lensClose, 1300);
-      });
-    }, function () {});
+  var back = $('.back');
+
+  /* ---------- race control: one flag for how the reader is driving ---------- */
+  var FLAGS = {
+    green: ['Green flag', 'Track is clear. Keep going.'],
+    vsc: ['VSC deployed', 'You stopped. Take your time and read.'],
+    blue: ['Blue flag', 'Too fast! Slow down and stay with the car.'],
+    finish: ['Chequered flag', 'That is the finish. Thanks for the drive.']
+  };
+  var flag = doc.createElement('div');
+  flag.className = 'flag';
+  flag.setAttribute('aria-hidden', 'true'); // decoration: it only comments on the scrolling
+  flag.innerHTML = '<div class="flag__cloth">' + new Array(39).join(0).split('').map(function (_, i) { return '<i style="--i:' + i + '"></i>'; }).join('') + '</div><p><b></b><span></span></p>';
+  doc.body.appendChild(flag);
+  var flagQuiet = 0;
+  function showFlag(name) {
+    if (flag.dataset.flag === name) return;
+    flag.dataset.flag = name;
+    $('b', flag).textContent = FLAGS[name][0];
+    $('span', flag).textContent = FLAGS[name][1];
+    flag.classList.remove('is-quiet', 'is-up');
+    void flag.offsetWidth;                  // restart the hoist
+    flag.classList.add('is-up');
+    clearTimeout(flagQuiet);                // the message folds away so it never sits on the text for long
+    flagQuiet = setTimeout(function () { flag.classList.add('is-quiet'); }, 4500);
   }
+  var moving = false, stopped = 0, late = false;
+  var lag = function () { return 0; };      // px of page between the reader and the car; the circuit fills this in
+  function raceControl() {
+    if (!moving && !flag.dataset.flag) return;
+    var vh = window.innerHeight;
+    late = lag() > vh * (late ? 0.15 : 0.5); // out of sight is late; back beside the reader is not
+    showFlag(late ? 'blue' : back && back.getBoundingClientRect().top < vh * 0.5 ? 'finish' : moving ? 'green' : 'vsc');
+  }
+  window.addEventListener('scroll', function () {
+    moving = true;
+    clearTimeout(stopped);
+    stopped = setTimeout(function () { moving = false; raceControl(); }, 600);
+    raceControl();
+  }, { passive: true });
 
   /* ---------- the circuit: a track down the margins, a car that follows the scroll ---------- */
   var main = $('#main');
-  var back = $('.back');
   var figures = $('.figures');
   if (main && back && figures && 'ResizeObserver' in window) {
     var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'circuit');
     svg.setAttribute('aria-hidden', 'true');
     main.insertBefore(svg, main.firstChild);
-    var lane, points, length, car, done, tail, at = 0, carRaf = 0, carLast = 0;
+    var lane, points, length, car, done, tail, at = 0, speed = 0, facing = 0, carRaf = 0, carLast = 0;
+
+    // a 2020s car from above: front wing, nose, suspension, halo, sidepods, floor, rear wing
+    var both = function (f) { return f(-1) + f(1); };
+    var CAR = '<path fill="#33363b" d="M10 -6 L5 -8.7 H-12 L-16 -5 H-26 V5 H-16 L-12 8.7 H5 L10 6 Z"/>' +
+      both(function (s) {
+        return '<g stroke="#111214" stroke-width=".9"><path d="M11 ' + s * 2.4 + ' L16 ' + s * 8 + ' M20 ' + s * 1.8 + ' L18.5 ' + s * 8 + ' M-15 ' + s * 2.4 + ' L-19 ' + s * 8 + ' M-25 ' + s + ' L-21.5 ' + s * 8 + '"/></g>' +
+          '<rect x="13" y="' + (s * 9.4 - 2) + '" width="9" height="4" rx="1.3" fill="#111214"/><rect x="-25.5" y="' + (s * 9.2 - 2.6) + '" width="10.5" height="5.2" rx="1.5" fill="#111214"/>' +
+          '<path stroke="#f7f7f4" stroke-opacity=".35" stroke-width=".6" d="M14.5 ' + s * 9.4 + ' h6 M-24 ' + s * 9.2 + ' h7.5"/>';
+      }) +
+      '<path fill="#111214" d="M24.5 -11 H28.6 Q31.4 -5 31.8 0 Q31.4 5 28.6 11 H24.5 Q27 5 27.4 0 Q27 -5 24.5 -11 Z"/><path fill="none" stroke="#edeae0" stroke-width=".8" d="M26.3 -10.6 Q29 -5 29.4 0 Q29 5 26.3 10.6"/>' +
+      '<path fill="#d7301a" d="M31.4 0 Q31.2 -1.3 29 -1.5 L14 -2.4 L8 -3.3 L5.4 -3.8 L3.6 -7 Q1 -8 -2 -7.6 Q-9 -6.8 -13.5 -3.6 Q-18 -1.6 -27 -1.3 V1.3 Q-18 1.6 -13.5 3.6 Q-9 6.8 -2 7.6 Q1 8 3.6 7 L5.4 3.8 L8 3.3 L14 2.4 L29 1.5 Q31.2 1.3 31.4 0 Z"/>' +
+      '<path fill="#8f1d0e" d="M3.8 -6.6 L5 -4 L1 -3.4 V-6.9 Z M3.8 6.6 L5 4 L1 3.4 V6.9 Z"/><path fill="#edeae0" d="M29.5 -.5 L9.5 -.9 V.9 L29.5 .5 Z M-3 -1.1 L-26 -.4 V.4 L-3 1.1 Z"/>' +
+      both(function (s) { return '<rect x="7.2" y="' + (s * 5.6 - 0.8) + '" width="1.5" height="1.6" rx=".4" fill="#111214"/>'; }) +
+      '<ellipse cx="3.6" cy="0" rx="4.6" ry="2.5" fill="#111214"/><circle cx="2" cy="0" r="2" fill="#f2c230"/><path fill="none" stroke="#33363b" stroke-width="1.2" d="M-1.6 -2.7 Q8 -3 8.4 0 Q8 3 -1.6 2.7 M8.4 0 H11"/>' +
+      '<path fill="#111214" d="M-32 -8.4 H-25.6 V-7.4 H-26.6 V7.4 H-25.6 V8.4 H-32 Z"/><path fill="#d7301a" d="M-30.8 -7.2 H-28.6 V7.2 H-30.8 Z"/>';
 
     var build = function () {
       var W = main.clientWidth;
@@ -229,13 +237,14 @@
       var kerbW = Math.max(2, w * 0.13);
       svg.innerHTML = path('edge', d, w + 3) + path('road', d, w) + path('mid', d) +
         path('kerb', kerbs, kerbW) + path('kerb--red', kerbs, kerbW) +
+        // the finish line: two rows of squares across the end of the track
+        new Array(13).join(0).split('').map(function (_, i) {
+          var q = w / 6;
+          return '<rect x="' + (x - w / 2 + i % 6 * q) + '" y="' + (H - 34 + (i / 6 | 0) * q) + '" width="' + q + '" height="' + q + '" fill="' + ((i + (i / 6 | 0)) % 2 ? '#f7f7f4' : '#111214') + '"/>';
+        }).join('') +
         (reduce ? '' : path('done', d) + path('tail', d, Math.max(3, w * 0.16)) +
         // the car is drawn for a 44px track, pointing right
-        '<g class="circuit__car"><g transform="scale(' + Math.max(0.42, w / 44) + ')">' +
-        '<rect x="-25" y="-12" width="6" height="24" rx="1"/><rect x="21" y="-13" width="5" height="26" rx="1"/>' +
-        '<rect x="-20" y="-13" width="13" height="6" rx="2"/><rect x="-20" y="7" width="13" height="6" rx="2"/>' +
-        '<rect x="9" y="-12" width="10" height="5" rx="2"/><rect x="9" y="7" width="10" height="5" rx="2"/>' +
-        '<path d="M-20 -4 L-8 -7 L4 -6 L24 -2 V2 L4 6 L-8 7 L-20 4 Z"/><circle cx="-1" cy="0" r="3.2"/></g></g>');
+        '<g class="circuit__car"><g transform="scale(' + Math.max(0.42, w / 44) * 1.25 + ')">' + CAR + '</g></g>');
       if (reduce) return;                        // reduced motion: the track is drawn, nothing drives
       lane = $('.circuit__road', svg);
       done = $('.circuit__done', svg);
@@ -248,27 +257,39 @@
       drive();
     };
 
-    // The lap distance whose height on the page matches the reader's eye line.
-    var goal = function () {
-      var y = (window.scrollY || 0) + window.innerHeight * 0.55 - parseFloat(svg.style.top);
-      var lo = 0, hi = points.length - 1;        // height never decreases along the track, so halve towards it
+    // Lap distance at a given height on the page. Height never decreases along the track, so halve towards it.
+    var lapAt = function (y) {
+      var lo = 0, hi = points.length - 1;
       while (lo < hi) { var m = (lo + hi + 1) >> 1; if (points[m] <= y) lo = m; else hi = m - 1; }
       return lo * 8;
     };
+    var goal = function () { return lapAt((window.scrollY || 0) + window.innerHeight * 0.55 - parseFloat(svg.style.top)); };
+    var height = function (l) { return points[Math.min(points.length - 1, l / 8 | 0)]; };
+    if (!reduce) lag = function () { return points ? height(goal()) - height(at) : 0; };
+
     var step = function (now) {
       var dt = Math.min(0.05, (now - carLast) / 1000);
+      var vh = window.innerHeight;
       carLast = now;
       var want = goal();
-      var move = (want - at) * (1 - Math.exp(-5 * dt));
-      at = Math.abs(want - at) < 0.5 ? want : at + move;
-      var p = lane.getPointAtLength(at);
+      // after a jump through the menu, join the track two screens away instead of driving all of it
+      at = Math.min(Math.max(at, lapAt(height(want) - vh * 2)), Math.max(want, lapAt(height(want) + vh * 2)));
       var a = lane.getPointAtLength(Math.max(0, at - 4)), b = lane.getPointAtLength(Math.min(length, at + 4));
-      car.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(1) + ')');
+      // The car has a top speed, so a reader in a hurry leaves it behind. The straights across the page are quicker:
+      // they cover no height, and at road speed they alone would bring out the blue flag.
+      var top = vh * 1.3 * (Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? 2.8 : 1);
+      speed += (Math.max(-top, Math.min(top, (want - at) * 5)) - speed) * (1 - Math.exp(-8 * dt));
+      at += Math.abs(speed * dt) > Math.abs(want - at) ? want - at : speed * dt;
+      if (Math.abs(want - at) < 0.5) { at = want; speed = 0; }
+      if (at !== want) facing += ((want < at ? 180 : 0) - facing) * (1 - Math.exp(-10 * dt)); // it turns round to drive back up
+      var p = lane.getPointAtLength(at);
+      car.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + facing).toFixed(1) + ')');
       done.setAttribute('stroke-dasharray', at.toFixed(1) + ' ' + length);
-      var glow = Math.min(at, 26 + Math.abs(move) * 9); // the light trail grows with speed
+      var glow = Math.min(at, 34 + Math.max(0, speed) * 0.16); // the light trail grows with speed
       tail.setAttribute('stroke-dasharray', glow.toFixed(1) + ' ' + length);
       tail.setAttribute('stroke-dashoffset', (glow - at).toFixed(1));
-      carRaf = at === want && glow <= 26 ? 0 : requestAnimationFrame(step);
+      raceControl();
+      carRaf = at === want ? 0 : requestAnimationFrame(step);
     };
     var drive = function () {
       if (carRaf || !points) return;
@@ -317,7 +338,9 @@
     var pinned = null;
     var light = function (name) {
       linked.forEach(function (el) { el.classList.toggle('is-hot', !!name && el.dataset.part === name); });
+      tech.dispatchEvent(new CustomEvent('part', { detail: name })); // car3d.js lights the same part and plays the radio
     };
+    tech.addEventListener('ask', function (e) { light(e.detail || pinned); });
     linked.forEach(function (el) {
       var name = el.dataset.part;
       el.addEventListener('mouseenter', function () { light(name); });

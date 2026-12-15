@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-15 (third change) — model: Claude Opus 5.5
+- Done: new portrait photo; liquid hover reveal; race flags; speed-limited car on the circuit; 3D car with team radio in the technical spec.
+- In progress: Aditya is choosing a new cover background from six ideas.
+- Broken or risky: the portrait shows real sponsor logos (ASSUMPTIONS 9). Not tried on a real phone, Safari or Firefox.
+- Next: pick the background; try it on a real phone; write defense/portfolio-site.md in Aditya's own words; then merge to main.
+- Do not touch: driver.webp and helmet.webp share one 960x1056 frame, and PAD in reveal.js must match .suit__liquid in style.css.
+
 ## 2026-12-15 (second change) — model: Claude Opus 5.5
 - Done: racing suit and helmet over the portrait with a hover lens; circuit and car down the page; light streaks; road behind the contact section.
 - In progress: nothing.

@@ -2,7 +2,8 @@
 | Dependency | Slow | Down | Wrong / empty | How we notice |
 |---|---|---|---|---|
 | three / hyperspeed.js | intro waits up to 4 s, then the page opens and the road appears late | plain ink cover | plain ink cover | tests/cover.check.cjs |
-| suit.webp / race.webp | plain photo until both are ready | plain photo, no lens | plain photo | by looking |
+| helmet.webp / reveal.js | photo without the helmet until it loads | photo only, or the helmet fades on hover | same | tests/cover.check.cjs |
+| car3d.js | flat drawing until it is ready | flat drawing, rows still readable | same | tests/cover.check.cjs |
 | WebGL | lower frame rate; Pause button stops it | plain ink cover | n/a | only by looking: no client error reporting |
 | Web3Forms | request aborted after 9 s | form shows the email address instead | same | no alerting: send a test message |
 | Google Fonts | fallback font first | Arial-style fallback | n/a | by looking |

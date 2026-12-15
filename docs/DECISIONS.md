@@ -35,7 +35,7 @@ Why: free, and it fits the race theme. The spiral needs fictional campaign photo
 Trade-off: no bespoke video.
 Revisit if: a plan is bought.
 
-## D-005: Racing suit and helmet as two aligned pictures
+## D-005: Racing suit and helmet as two aligned pictures (superseded by D-007)
 Date: 2026-12-15   Model: Claude Opus 5.5
 Context: Aditya asked for a racing suit and helmet over the portrait, with the photo showing in a circle on hover.
 Options:   1) draw the suit in SVG  2) a 3D model  3) generated pictures lined up with the real photo
@@ -52,3 +52,30 @@ Chosen: 2
 Why: trails behind long text hurt reading and cost battery. The margins and section gaps are empty.
 Trade-off: on phones the margin is 16px, so the track and car are small.
 Revisit if: the section padding or page margins change a lot.
+
+## D-007: New portrait, opened by a liquid stroke
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: Aditya sent a photo already in a racing suit, and rejected the suit-up animation, the round lens and the automatic glimpse.
+Options:   1) round lens  2) a flame that burns the helmet away  3) a liquid stroke that follows the pointer
+Chosen: 3. Option 2 was built first and rejected: "flame" meant the smooth movement, as on landonorris.com, not fire.
+Why: a small fluid simulation carries the opening, so the stroke bends, thins to a point and closes by itself. A masked trail without flow looks like a smear.
+Trade-off: needs WebGL 2 with half-float textures. Without it the helmet fades on hover.
+Revisit if: the helmet should be what hovering reveals, with the face at rest. Then swap which layer the stroke cuts.
+
+## D-008: Race flags react to scrolling, and the car has a top speed
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: the car should move as the reader scrolls, fall behind a fast reader, and flags should say so.
+Options:   1) judge by scroll speed  2) judge by the distance between reader and car
+Chosen: 2 for the blue flag, scrolling or stopped for green and VSC yellow, end of page for the chequered flag
+Why: the message says "stay with the car", so it must be true on screen: blue shows when the car is over half a screen behind.
+Trade-off: one more fixed element. Its message folds away after 4.5 s.
+Revisit if: readers find the flag distracting.
+
+## D-009: The 3D car is built in code
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: the technical spec needs a 3D car where each part can be pointed at.
+Options:   1) a downloaded model  2) Spline or a video  3) shapes built in car3d.js with the three.js already on the site
+Chosen: 3
+Why: each part is its own group, so it can be highlighted and named. No licence question, no multi-megabyte download.
+Trade-off: simpler surfaces than a modelled car.
+Revisit if: a licensed model with separate parts is available.
