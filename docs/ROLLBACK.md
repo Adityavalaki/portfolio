@@ -1,0 +1,8 @@
+# ROLLBACK
+Last known good commit: 746c7a1 (before the Hyperspeed cover)
+
+## Undoing a change
+- Code: `git revert <sha>` of the cover commit.
+- Data changes: none.
+- Switch the road off only: remove the hyperspeed.js script tag and the two modulepreload links in index.html. The cover stays ink.
+- Re-check afterwards: tests/cover.check.cjs (its road checks will fail with the road off).

@@ -1,4 +1,4 @@
-/* Race Programme — page behaviour. Plain JavaScript, no dependencies.
+/* Race Programme — page behaviour. Plain JavaScript, no dependencies (the road is hyperspeed.js).
    The page is complete without it; this adds the running header, contents
    overlay, scroll-linked type, reveals, the spec drawing links, copy and the form. */
 (function () {
@@ -9,6 +9,12 @@
   var $ = function (s, r) { return (r || doc).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
+
+  /* Lights out: the cover assembles (CSS) and the road launches (hyperspeed.js). */
+  function go() {
+    doc.documentElement.classList.add('go');
+    doc.dispatchEvent(new Event('go'));
+  }
 
   /* ---------- loading intro: one lap of the racing line, then fade ---------- */
   var loader = $('#loader');
@@ -22,6 +28,7 @@
       started = true;
       setTimeout(function () {
         loader.classList.add('is-done');
+        go();
         setTimeout(function () { loader.remove(); }, 600);
       }, reduce ? 600 : 250);
       try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
@@ -31,8 +38,9 @@
     if (!loaded) window.addEventListener('load', function () { loaded = true; maybeGo(); });
     maybeGo();
     setTimeout(finish, 4000);         // never hold the page on a slow asset
-  } else if (loader) {
-    loader.remove();
+  } else {
+    if (loader) loader.remove();
+    go();
   }
 
   /* ---------- running header + scroll-linked type ---------- */
@@ -56,6 +64,7 @@
   }
 
   var ticking = false;
+  var lastY = 0;
   function update() {
     ticking = false;
     var y = window.scrollY || window.pageYOffset;
@@ -69,7 +78,15 @@
     var current = null;
     var probe = y + vh * 0.35;
     sections.forEach(function (s) { if (s.getBoundingClientRect().top + y <= probe) current = s; });
-    if (runnerSec) runnerSec.textContent = current ? pad(current.dataset.n) + ' · ' + current.dataset.name : 'Cover';
+    var label = current ? pad(current.dataset.n) + ' · ' + current.dataset.name : 'Cover';
+    if (runnerSec && runnerSec.textContent !== label) {
+      runnerSec.textContent = label;
+      if (!reduce && runnerSec.animate) { // the new label rolls in from the side the reader is heading to
+        runnerSec.animate([{ opacity: 0, transform: 'translateY(' + (y < lastY ? -42 : 42) + '%)' }, { opacity: 1, transform: 'none' }],
+          { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      }
+    }
+    lastY = y;
 
     if (reduce) return;
     var p = Math.min(1, y / coverH);
@@ -128,11 +145,31 @@
 
   /* ---------- reveals ---------- */
   var rv = $$('.rv');
+  var fig = $('.tech__fig');
+  if (fig && !reduce && 'IntersectionObserver' in window) { // the car draws itself as it enters
+    $$('.part > *', fig).forEach(function (el) { el.setAttribute('pathLength', '1'); });
+    fig.classList.add('draws');
+  }
+  function countUp(el) { // counts the bright digits from zero; the grey leading digits stay put
+    var node = el.lastChild;
+    var text = node.nodeValue;
+    var began = performance.now();
+    requestAnimationFrame(function tick(now) {
+      var t = Math.min(1, Math.max(0, now - began) / 900);
+      node.nodeValue = String(Math.round(+text * (1 - Math.pow(1 - t, 3)))).padStart(text.length, '0');
+      if (t < 1) requestAnimationFrame(tick);
+    });
+  }
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+      entries.filter(function (en) { return en.isIntersecting; }).forEach(function (en, i) {
+        io.unobserve(en.target);
+        if (en.target.classList.contains('figures__v')) { countUp(en.target); return; }
+        en.target.style.transitionDelay = i * 55 + 'ms'; // things that arrive together settle in order
+        en.target.classList.add('is-in');
+      });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    rv.forEach(function (el) { io.observe(el); });
+    rv.concat($$('.figures__v')).forEach(function (el) { io.observe(el); });
   } else {
     rv.forEach(function (el) { el.classList.add('is-in'); });
   }

@@ -2,7 +2,8 @@
    Race Programme
    A portfolio set like a printed race-day programme: a cover, numbered
    spreads ruled in ink, results-style tables and a dark back cover.
-   Light theme by design. Expanded Archivo for headlines, Saira
+   Light theme by design, except the cover: a night road (hyperspeed.js) on ink.
+   Load and scroll motion follows the MotionSites "Pitwall" spec. Expanded Archivo for headlines, Saira
    for the voice, JetBrains Mono for listings. One signal colour: race red.
    ========================================================================== */
 
@@ -112,7 +113,15 @@ button, input, textarea { font: inherit; color: inherit; }
 .link:hover { color: var(--red); }
 .link--light:hover { color: var(--on-ink-red); }
 
+/* The cover and the masthead over it are set at night: same tokens, flipped. */
+.mast, .cover {
+  --ink: #edeeea; --ink-2: #d5d7d3; --paper: #111214; --mute: #b9bcc1; --rule: #3a3d42; --red: #ff8d7d;
+  color: var(--ink);
+}
+.cover .btn:hover { color: var(--paper); }
+
 /* ---------- masthead ---------- */
+.mast { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
 .mast__in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 64px; background: linear-gradient(var(--ink), var(--ink)) center bottom / calc(100% - 2 * var(--gutter)) 1px no-repeat; }
 .mast__name { font-stretch: 125%; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
 .mast__nav { display: flex; justify-content: flex-end; gap: 0 22px; flex-wrap: nowrap; white-space: nowrap; }
@@ -159,10 +168,18 @@ button, input, textarea { font: inherit; color: inherit; }
 .contents ol a:hover { color: var(--red); }
 
 /* ---------- cover ---------- */
-.cover { position: relative; overflow: hidden; padding-top: 24px; }
+.cover { position: relative; overflow: hidden; padding-top: 88px; background: var(--paper); }
+.cover > .wrap { position: relative; z-index: 1; }
+.cover__road { position: absolute; inset: 0 0 auto; height: min(100%, 100svh); }
+.cover__road canvas { display: block; width: 100%; height: 100%; }
+/* keeps the copy readable over the trails and melts the road into the ink below it */
+.cover__road::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, var(--paper), transparent 30%), linear-gradient(90deg, rgba(17, 18, 20, 0.7), rgba(17, 18, 20, 0.35) 45%, transparent 70%); }
+.cover__pause { min-height: 32px; padding: 0 12px; background: rgba(17, 18, 20, 0.6); border: 1px solid var(--mute); color: var(--ink); cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; transition: background 0.2s, color 0.2s; }
+.cover__pause:hover { background: var(--ink); color: var(--paper); }
+.cover.is-paused .status i { animation: none; }
 .cover__meta { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; padding-bottom: 14px; }
 .status { display: inline-flex; align-items: center; gap: 10px; }
-.status i { width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 rgba(198, 45, 23, 0.5); animation: ping 2.4s ease-out infinite; }
+.status i { width: 9px; height: 9px; border-radius: 50%; background: var(--red-block); box-shadow: 0 0 0 0 rgba(198, 45, 23, 0.5); animation: ping 2.4s ease-out infinite; }
 @keyframes ping { 70%, 100% { box-shadow: 0 0 0 7px rgba(198, 45, 23, 0); } }
 .cover__title { position: relative; z-index: 2; pointer-events: none; font-stretch: 125%; font-weight: 800; text-transform: uppercase; letter-spacing: -0.015em; line-height: 0.86; font-size: clamp(50px, 13.2vw, 206px); white-space: nowrap; }
 .cover__title span { display: block; will-change: transform; }
@@ -182,8 +199,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .toc a:hover { color: var(--red); padding-left: 6px; }
 .toc .num { color: var(--mute); font-weight: 500; }
 .cover__photo { grid-column: 7 / span 6; position: relative; z-index: 1; align-self: start; margin-top: 1.5vw; }
-.cover__block { position: absolute; left: 0; right: 0; top: 20%; bottom: 0; background: var(--red-block); }
-.cover__photo img { position: relative; width: 100%; height: auto; aspect-ratio: 10 / 11; object-fit: contain; object-position: bottom; will-change: transform; }
+/* a glow, not a panel, so the road stays visible around the portrait */
+.cover__block { position: absolute; inset: 0 -12%; background: radial-gradient(closest-side at 50% 52%, rgba(215, 48, 26, 0.95), rgba(215, 48, 26, 0.55) 45%, transparent); }
+.cover__photo img { position: relative; width: 100%; height: auto; aspect-ratio: 10 / 11; object-fit: contain; object-position: bottom; will-change: transform; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 .cover__mono { position: relative; display: grid; place-items: center; aspect-ratio: 10 / 11; font-stretch: 125%; font-weight: 800; font-size: clamp(100px, 16vw, 220px); color: #fff; }
 .cover__photo figcaption { position: absolute; right: 16px; bottom: 16px; z-index: 3; padding: 6px 10px; background: var(--paper); color: var(--ink); }
 
@@ -214,6 +232,22 @@ button, input, textarea { font: inherit; color: inherit; }
 .js .rv.is-in { opacity: 1; transform: none; }
 .js .sec__head.rv .sec__no { transform: translateX(-14px); transition: transform 0.8s var(--ease); }
 .js .sec__head.rv.is-in .sec__no { transform: none; }
+
+/* load: the cover assembles once the intro lifts (.go). Fill is backwards only, so the
+   scroll-linked transforms in script.js own the title again when it has landed. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .mast__in > *, .js .cover__meta, .js .cover__deck > *, .js .cover__photo { animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) backwards paused; }
+  .js .cover__title span { animation: pass 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards paused; }
+  .js .cover__l2 { --from: 12vw; }
+  .js .cover__meta { animation-delay: 0.08s; }
+  .js .cover__photo { animation-delay: 0.25s; }
+  .js .cover__deck > * { animation-delay: 0.35s; }
+  .js .cover__deck > :nth-child(2) { animation-delay: 0.45s; }
+  .js .cover__deck > :nth-child(3) { animation-delay: 0.55s; }
+  .js.go .mast__in > *, .js.go .cover__meta, .js.go .cover__deck > *, .js.go .cover__photo, .js.go .cover__title span { animation-play-state: running; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes pass { from { opacity: 0; transform: translateX(var(--from, -12vw)) skewX(-10deg); } }
 
 /* ---------- 01 profile ---------- */
 .profile { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
@@ -302,6 +336,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .tech__items { margin-top: 10px; font-size: 16px; line-height: 1.75; }
 .tech__items span { margin: 0 0.2em; color: var(--mute); }
 
+/* the drawing draws itself: script.js sets pathLength="1" on each outline and adds .draws */
+.draws .part > * { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; transition: fill 0.25s, stroke 0.25s, stroke-dashoffset 1.6s var(--ease) 0.2s, fill-opacity 0.6s 1s; }
+.draws .callout { opacity: 0; transition: opacity 0.5s 1.3s; }
+.draws.is-in .part > * { stroke-dashoffset: 0; fill-opacity: 1; }
+.draws.is-in .callout { opacity: 1; }
+
 /* ---------- 06 back cover ---------- */
 .back { margin-top: clamp(88px, 11vw, 144px); background: var(--ink); color: var(--on-ink); padding-top: clamp(56px, 8vw, 104px); }
 .back__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
@@ -347,9 +387,12 @@ button, input, textarea { font: inherit; color: inherit; }
   .mast__nav { display: none; }
   .mast__menu { display: inline-flex; align-items: center; }
   .cover__grid { margin-top: 12px; }
+  .cover__road::after { background: linear-gradient(0deg, var(--paper), rgba(17, 18, 20, 0.82) 20%, transparent 42%); } /* the copy sits low here */
+  .cover__meta .status { order: 1; flex-basis: 100%; }
   .cover__deck, .cover__photo, .spec, .story, .feature__no, .feature__body, .back__copy, .back__side { grid-column: 1 / -1; }
   .cover__deck { padding-top: 0; padding-bottom: 32px; }
   .cover__photo { order: -1; max-width: 440px; width: 100%; justify-self: center; margin-top: 0; }
+  .cover__photo img { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 82%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 82%, transparent); mask-composite: intersect; }
   .feature__no { font-size: 96px; }
   .figures__row { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figures__row li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -374,9 +417,6 @@ button, input, textarea { font: inherit; color: inherit; }
   .runner__name { display: none; }
   .runner__in { grid-template-columns: 1fr auto; }
 }
-@media (max-width: 420px) {
-  .cover__meta-r { display: none; }
-}
 
 /* ---------- motion and print ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -390,6 +430,9 @@ button, input, textarea { font: inherit; color: inherit; }
   .loader, .runner, .contents, .skip, .form, .copy, .cover__cta { display: none !important; }
   body { background: #fff; }
   .back { background: #fff; color: #000; }
-  .js .rv { opacity: 1; transform: none; }
+  .js .rv, .draws .callout { opacity: 1; transform: none; transition: none; }
+  .draws .part > * { stroke-dashoffset: 0; fill-opacity: 1; transition: none; }
+  .cover__road, .cover__pause { display: none; }
+  .mast, .cover { --ink: #111214; --paper: #fff; --mute: #5b6067; --rule: #c5c8c2; --red: #c62d17; }
   .sec { break-inside: avoid-page; }
 }

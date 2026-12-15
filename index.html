@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Saira:ital,wdth,wght@0,50..125,100..900;1,50..125,100..900&display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="assets/vendor/three.module.min.js">
+  <link rel="modulepreload" href="assets/vendor/three.core.min.js">
   <script>
     /* Runs before first paint so CSS can tell "script available" from "no script". */
     document.documentElement.classList.replace('no-js', 'js');
@@ -63,8 +65,9 @@
 <main id="main">
 
   <section class="cover" aria-labelledby="coverTitle">
+    <div class="cover__road" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="cover__meta cap"><span>Gujarat, India</span><span class="status"><i aria-hidden="true"></i>Open to internships &amp; entry-level roles</span><span class="cover__meta-r">Portfolio</span></div>
+      <div class="cover__meta cap"><span>Gujarat, India</span><span class="status"><i aria-hidden="true"></i>Open to internships &amp; entry-level roles</span><button class="cover__pause" type="button" hidden>Pause motion</button></div>
       <h1 class="cover__title" id="coverTitle"><span class="cover__l1" data-drift="-1">Aditya</span><span class="cover__l2" data-drift="1">Valaki</span></h1>
       <div class="cover__grid">
         <div class="cover__deck">
@@ -73,7 +76,7 @@
             <a class="btn" href="#projects">See the work</a>
             <a class="link" href="https://github.com/Adityavalaki" target="_blank" rel="noopener noreferrer">GitHub <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             <a class="link" href="https://www.linkedin.com/in/aditya-j-valaki/" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-            <span class="cv"><span class="cv__label">Curriculum vitae</span><a class="link" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link" href="Aditya_Valaki_CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
+            <span class="cv"><span class="cv__label">Curriculum vitae</span><a class="link" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link" href="Aditya_Valaki__CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
           </div>
           <nav aria-label="Contents">
             <p class="cap toc__label">In this issue</p>
@@ -309,7 +312,7 @@
             <li><a class="link link--light" href="https://github.com/Adityavalaki" target="_blank" rel="noopener noreferrer">GitHub <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
             <li><a class="link link--light" href="https://instagram.com/_._adivalaki.11" target="_blank" rel="noopener noreferrer">Instagram <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
           </ul>
-          <span class="cv cv--light"><span class="cv__label">Curriculum vitae</span><a class="link link--light" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link link--light" href="Aditya_Valaki_CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
+          <span class="cv cv--light"><span class="cv__label">Curriculum vitae</span><a class="link link--light" href="Aditya_Valaki__CV.pdf" target="_blank" rel="noopener">View <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="link link--light" href="Aditya_Valaki__CV.pdf" download="Aditya_Valaki_CV.pdf">Download <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a></span>
         </div>
       </div>
       <form class="form" id="contactForm" action="https://api.web3forms.com/submit" method="post" novalidate>
@@ -329,6 +332,7 @@
 </main>
 
   <script src="script.js"></script>
+  <script type="module" src="hyperspeed.js"></script>
 </body>
 
 </html>
