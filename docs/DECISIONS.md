@@ -97,3 +97,13 @@ Chosen: 2
 Why: measured at reading speed, the 95th percentile speed jump per frame fell from 928 to about 130 px/s, the fastest turn in normal scrolling from over 3000 to about 800 degrees/s, and the 95th percentile frame from 28 to 14-21 ms.
 Trade-off: the 3D car and the contact road are built 1 to 2 s after the intro even if the visitor never scrolls there. They draw nothing until they are on screen.
 Revisit if: weak phones stutter on the cover. Then go back to building them near their section.
+
+## D-012: Start lights as the loading screen
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: Aditya picked the "Lights out" idea for the loading screen, in place of the thin red progress line.
+Options:   1) the WebGL version from the ideas page  2) the same lights in CSS
+Chosen: 2
+Why: the loading screen must appear before anything else has loaded, and CSS opacity keeps moving while the scripts start up.
+The lights stay on until the page is ready, so they report progress and are not only a delay.
+Trade-off: at least 2.5 s on the first visit in a tab, about the same as before. Later page loads in that tab skip it.
+Revisit if: visitors find it slow. Shorten the 0.36 s between lights in style.css.

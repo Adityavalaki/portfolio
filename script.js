@@ -16,25 +16,28 @@
     doc.dispatchEvent(new Event('go'));
   }
 
-  /* ---------- loading intro: one lap of the racing line, then fade ---------- */
+  /* ---------- loading intro: five start lights, then lights out ---------- */
   var loader = $('#loader');
   if (loader && !doc.documentElement.classList.contains('intro-seen')) {
-    var lap = $('.loader__lap', loader);
-    var lapped = reduce || !lap;                  // reduced motion: the line is drawn already
+    var last = $('.loader__gantry i:last-child', loader);
+    var lit = reduce;                             // reduced motion: all five are on already
     var loaded = doc.readyState === 'complete';
     var started = false;
     var finish = function () {
       if (started) return;
       started = true;
-      setTimeout(function () {
-        loader.classList.add('is-done');
-        go();
-        setTimeout(function () { loader.remove(); }, 600);
-      }, reduce ? 600 : 250);
+      setTimeout(function () {                    // the hold is random, as on a real grid
+        loader.classList.add('is-out');
+        setTimeout(function () {
+          loader.classList.add('is-done');
+          go();
+          setTimeout(function () { loader.remove(); }, 600);
+        }, reduce ? 0 : 160);
+      }, reduce ? 600 : 350 + Math.random() * 500);
       try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
     };
-    var maybeGo = function () { if (lapped && loaded) finish(); };
-    if (!lapped) lap.addEventListener('animationend', function () { lapped = true; maybeGo(); });
+    var maybeGo = function () { if (lit && loaded) finish(); };
+    if (!lit) last.addEventListener('animationend', function () { lit = true; maybeGo(); });
     if (!loaded) window.addEventListener('load', function () { loaded = true; maybeGo(); });
     maybeGo();
     setTimeout(finish, 4000);         // never hold the page on a slow asset

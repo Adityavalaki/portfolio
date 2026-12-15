@@ -63,16 +63,16 @@ button, input, textarea { font: inherit; color: inherit; }
 .skip { position: fixed; left: 16px; top: -80px; z-index: 100; background: var(--ink); color: var(--paper); padding: 12px 16px; font-weight: 600; text-decoration: none; }
 .skip:focus { top: 12px; }
 
-/* ---------- loading intro: one line and a racing line ---------- */
+/* ---------- loading intro: start lights and one line ---------- */
 .loader { display: none; }
 .js .loader {
-  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden;
   background: var(--ink); color: var(--on-ink);
   transition: opacity 0.5s var(--ease), visibility 0.5s;
 }
 .js.intro-seen .loader { display: none; }
 .loader.is-done { opacity: 0; visibility: hidden; }
-.loader__in { display: grid; gap: 20px; justify-items: stretch; max-width: 100%; padding: var(--gutter); }
+.loader__in { position: relative; display: grid; gap: clamp(32px, 5vh, 56px); justify-items: stretch; max-width: 100%; padding: var(--gutter); }
 .loader__line {
   display: flex; justify-content: center; align-items: baseline; gap: 6px 14px; text-align: center; white-space: nowrap;
   font-size: clamp(14px, 1.6vw, 18px); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.4;
@@ -82,11 +82,26 @@ button, input, textarea { font: inherit; color: inherit; }
 .loader__b { font-style: italic; font-stretch: 125%; font-weight: 800; letter-spacing: 0.08em; animation: ld-pass 0.7s var(--ease) 0.6s both; }
 @keyframes ld-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes ld-pass { from { opacity: 0; transform: translateX(28px) skewX(-10deg); } }
-/* the racing line: a hairline lap with a red car riding its leading edge */
-.loader__track { position: relative; width: 100%; height: 1px; background: var(--on-ink-rule); }
-.loader__lap { position: absolute; left: 0; top: 0; width: 0; height: 1px; background: var(--on-ink-2); animation: ld-lap 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.5s forwards; }
-.loader__lap::after { content: ''; position: absolute; right: -3px; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--red-block); box-shadow: 0 0 8px rgba(215, 48, 26, 0.8); }
-@keyframes ld-lap { to { width: 100%; } }
+/* the start gantry: a column lights every 0.36s; script.js adds .is-out when the page is ready */
+.loader__gantry { position: relative; display: flex; justify-content: center; gap: clamp(8px, 1.4vw, 18px); transition: transform 0.7s cubic-bezier(0.5, 0, 0.9, 0.5); }
+.loader__gantry::before { content: ''; position: absolute; inset: calc(50% - 5px) -100vw auto; height: 10px; background: #1d1f23; }
+.loader__gantry i, .loader__gantry i::before { --lamps: radial-gradient(circle closest-side at 50% 50%, var(--lamp) 96%, transparent) 50% 12% / 72% 40% no-repeat, radial-gradient(circle closest-side at 50% 50%, var(--lamp) 96%, transparent) 50% 88% / 72% 40% no-repeat; }
+.loader__gantry i {
+  --lamp: #2c1210 0 80%, #08090a 84%;
+  position: relative; width: clamp(48px, 8vw, 104px); aspect-ratio: 10 / 19; border-radius: clamp(8px, 1vw, 14px); background: var(--lamps), #1d1f23; box-shadow: inset 0 0 0 1px #2e3136;
+}
+.loader__gantry i::before, .loader__gantry i::after { content: ''; position: absolute; inset: 0; animation: ld-lit 0.07s linear calc(0.45s + var(--n, 0) * 0.36s) both; }
+.loader__gantry i::before { --lamp: #ff6a4d, #ff2a12 45%, #d7200c 80%, #3a0a05 84%; background: var(--lamps); }
+.loader__gantry i::after { inset: -70%; background: radial-gradient(closest-side, rgba(255, 52, 24, 0.42), rgba(255, 40, 16, 0.12) 50%, transparent); }
+.loader__gantry i:nth-child(2) { --n: 1; }
+.loader__gantry i:nth-child(3) { --n: 2; }
+.loader__gantry i:nth-child(4) { --n: 3; }
+.loader__gantry i:nth-child(5) { --n: 4; }
+.loader::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 42%, rgba(170, 26, 10, 0.5), transparent); animation: ld-lit 1.8s steps(5) 0.1s both; }
+@keyframes ld-lit { from { opacity: 0; } }
+/* lights out: dark at once, then the gantry passes overhead */
+.loader.is-out::before, .loader.is-out i::before, .loader.is-out i::after { animation: none; opacity: 0; }
+.loader.is-done .loader__gantry { transform: scale(1.7) translateY(-12%); }
 @media (max-width: 800px) {
   .loader__line { flex-direction: column; align-items: center; }
   .loader__sep { display: none; }
@@ -513,8 +528,8 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .js .rv, .js .sec__head .sec__no, .js .sec__head .sec__name, .js .sec__head::after { opacity: 1; transform: none; }
-  .loader__a, .loader__sep, .loader__b, .loader__lap { animation: none; }
-  .loader__lap { width: 100%; }
+  .loader__a, .loader__sep, .loader__b, .loader::before, .loader__gantry i::before, .loader__gantry i::after { animation: none; }
+  .loader.is-done .loader__gantry { transform: none; }
 }
 @media print {
   .loader, .runner, .contents, .skip, .form, .copy, .cover__cta { display: none !important; }

@@ -1,7 +1,7 @@
 # FLOW
 ## Cover load
 1. `index.html` inline script: adds `.js`, and `.intro-seen` on repeat visits.
-2. `script.js: finish()`: the intro ends once the page has loaded, or after 4 s at most, then calls `go()`.
+2. `style.css` lights the five columns. `script.js: finish()` runs when all are lit and the page has loaded, or after 4 s at most: a short random hold, lights out, then `go()`.
 3. `style.css: .js.go`: the entrance animations run.
 4. `tunnel.js: start()`: finds the portrait so the smoke can bend around it; `launch()` raises the wind for 0.9 s.
 5. `tunnel.js: frame()`: draws each frame; stops when the cover is off screen or paused.

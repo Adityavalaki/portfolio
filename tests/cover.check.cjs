@@ -13,7 +13,9 @@ const { chromium } = require('playwright-core');
       gl.drawArrays = function (...a) { window.draws++; return draw.apply(this, a); };
     });
     await page.goto('http://127.0.0.1:8123/');
+    assert.strictEqual((await page.$$('.loader__gantry i')).length, 5, 'the loading screen has five start lights');
     await page.waitForTimeout(5500);    // intro, launch and entrance are over
+    assert.strictEqual(await page.$('#loader'), null, 'lights out: the loading screen is gone');
     return page;
   };
   const clip = { x: 560, y: 470, width: 170, height: 300 };   // smoke only, no copy

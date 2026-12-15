@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-15 (fifth change) — model: Claude Opus 5.5
+- Done: the loading screen is an F1 start: five red lights, then lights out.
+- In progress: nothing.
+- Broken or risky: the portrait shows real sponsor logos (ASSUMPTIONS 9). Not tried on a real phone, Safari or Firefox.
+- Next: try it on a real phone; write defense/portfolio-site.md in Aditya's own words; then merge to main.
+- Do not touch: the 4 s limit in script.js. It opens the page even if a picture never loads.
+
 ## 2026-12-15 (fourth change) — model: Claude Opus 5.5
 - Done: wind tunnel behind the cover instead of the road; the circuit car drives smoothly; the 3D scenes are built before the visitor scrolls.
 - In progress: nothing.
