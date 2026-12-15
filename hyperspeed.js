@@ -1,9 +1,9 @@
-/* Hero background: a night road of light trails.
+/* Background for the cover and the contact section: a night road of light trails.
    Ported to plain JavaScript from the React Bits "Hyperspeed" component (https://reactbits.dev),
    Copyright (c) 2026 David Haz, MIT + Commons Clause: free to use inside a website, not to be
    resold or redistributed as a component. Full text: https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md
    The shaders are upstream's; the React shell, light theme and unused curve shapes are gone.
-   Decoration only: if WebGL or this file fails, the cover stays plain ink and fully readable. */
+   Decoration only: if WebGL or this file fails, the section stays plain ink and fully readable. */
 import * as THREE from './assets/vendor/three.module.min.js';
 
 const TRAVEL = 400;      // length of road kept in front of the camera
@@ -346,15 +346,15 @@ function instanced(source, attributes) {
   return geometry;
 }
 
-function start(cover) {
-  const box = cover.querySelector('.cover__road');
-  const pauseBtn = cover.querySelector('.cover__pause');
+function start(section) {
+  const box = section.querySelector('.road');
+  const pauseBtn = section.querySelector('.road__pause');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  } catch (e) { return; }               // no WebGL: the ink cover is the fallback
+  } catch (e) { return; }               // no WebGL: plain ink is the fallback
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.autoClear = false;
   renderer.setClearColor(0x000000, 0);
@@ -593,21 +593,21 @@ function start(cover) {
     if (visible) { last = performance.now(); lastScroll = scrollY; wake(); }
   }).observe(box);
 
-  cover.addEventListener('pointerdown', e => {
-    if (e.button === 0 && !e.target.closest('a, button')) held = true;
+  section.addEventListener('pointerdown', e => {
+    if (e.button === 0 && !e.target.closest('a, button, input, textarea, label')) held = true;
   });
   ['pointerup', 'pointercancel', 'blur'].forEach(type => addEventListener(type, () => { held = false; }));
-  cover.addEventListener('pointermove', e => {
+  section.addEventListener('pointermove', e => {
     const r = box.getBoundingClientRect();
     pointerX = (e.clientX - r.left) / r.width * 2 - 1;
     pointerY = (e.clientY - r.top) / r.height * 2 - 1;
   });
-  cover.addEventListener('pointerleave', () => { pointerX = pointerY = 0; });
+  section.addEventListener('pointerleave', () => { pointerX = pointerY = 0; });
 
   pauseBtn.hidden = false;
   pauseBtn.addEventListener('click', () => {
     paused = !paused;
-    cover.classList.toggle('is-paused', paused);
+    section.classList.toggle('is-paused', paused);
     pauseBtn.textContent = paused ? 'Play motion' : 'Pause motion';
     last = performance.now();
     lastScroll = scrollY;
@@ -620,5 +620,10 @@ function start(cover) {
   else document.addEventListener('go', launch, { once: true });
 }
 
-const cover = document.querySelector('.cover');
-if (cover) start(cover);
+// Each road is built when its section is about a screen away, so a visitor who never reaches the end never pays for it.
+const near = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  near.unobserve(entry.target);
+  start(entry.target);
+}), { rootMargin: '100% 0px' });
+document.querySelectorAll('[data-road]').forEach(section => near.observe(section));

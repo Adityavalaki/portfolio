@@ -64,10 +64,10 @@
   </div>
 <main id="main">
 
-  <section class="cover" aria-labelledby="coverTitle">
-    <div class="cover__road" aria-hidden="true"></div>
+  <section class="cover" data-road aria-labelledby="coverTitle">
+    <div class="road" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="cover__meta cap"><span>Gujarat, India</span><span class="status"><i aria-hidden="true"></i>Open to internships &amp; entry-level roles</span><button class="cover__pause" type="button" hidden>Pause motion</button></div>
+      <div class="cover__meta cap"><span>Gujarat, India</span><span class="status"><i aria-hidden="true"></i>Open to internships &amp; entry-level roles</span><button class="road__pause" type="button" hidden>Pause motion</button></div>
       <h1 class="cover__title" id="coverTitle"><span class="cover__l1" data-drift="-1">Aditya</span><span class="cover__l2" data-drift="1">Valaki</span></h1>
       <div class="cover__grid">
         <div class="cover__deck">
@@ -85,7 +85,13 @@
         </div>
         <figure class="cover__photo" data-parallax>
           <span class="cover__block" aria-hidden="true"></span>
-          <img src="assets/cover.webp" alt="Portrait of Aditya Valaki" width="960" height="1056" fetchpriority="high">
+          <!-- The real photo is the base. script.js dresses it in the suit and helmet, then a lens under the cursor shows it again. -->
+          <div class="suit" id="suit">
+            <img class="suit__real" src="assets/cover.webp" alt="Portrait of Aditya Valaki" width="960" height="1056" fetchpriority="high">
+            <img class="suit__on" src="assets/suit.webp" alt="" width="960" height="1056">
+            <img class="suit__race" src="assets/race.webp" alt="" width="960" height="1056">
+            <span class="suit__ring" aria-hidden="true"></span>
+          </div>
           <figcaption class="cap">Aditya Valaki · B.Tech IT, GCET Anand</figcaption>
         </figure>
       </div>
@@ -295,11 +301,12 @@
     </div>
   </section>
 
-  <section class="back" id="contact" data-name="Get in touch" data-n="5" aria-labelledby="contact-title">
+  <section class="back" data-road id="contact" data-name="Get in touch" data-n="5" aria-labelledby="contact-title">
+    <div class="road" aria-hidden="true"></div>
     <div class="wrap">
       <div class="back__grid">
         <div class="back__copy">
-          <p class="cap back__kicker">05 · Get in touch</p>
+          <p class="cap back__kicker">05 · Get in touch <button class="road__pause" type="button" hidden>Pause motion</button></p>
           <h2 class="back__title" id="contact-title">Let's talk.</h2>
           <p class="back__lead">Open to internships and entry-level roles in data analytics, data science, and AI and machine learning.</p>
         </div>

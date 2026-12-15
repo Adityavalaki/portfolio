@@ -4,8 +4,8 @@ Static site, no build step.
 ## Modules and what each owns
 - `index.html`: all content. Complete without JavaScript.
 - `style.css`: look, entrance animations, fallbacks for print and reduced motion.
-- `script.js`: intro, running header, contents overlay, reveals, count-ups, contact form.
-- `hyperspeed.js`: the cover's WebGL road and its pause button. Decoration only.
+- `script.js`: intro, running header, contents overlay, reveals, count-ups, the portrait lens, the circuit, contact form.
+- `hyperspeed.js`: the WebGL road behind every `[data-road]` section (cover, contact) and its pause button. Decoration only.
 
 ## Data flow
 ```

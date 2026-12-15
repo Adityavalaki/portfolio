@@ -8,4 +8,5 @@
 1. Open the site in a new tab: the intro plays, the name sweeps in, the road launches.
 2. Hold the mouse on the cover: the road speeds up. Press Pause motion: it freezes.
 3. Scroll to the end: numbers count up, the car draws itself, the header label rolls.
-4. Send a message with the contact form and check the inbox.
+4. Hover the portrait: the real photo shows in a circle. Scroll: the car follows the track.
+5. Send a message with the contact form and check the inbox.

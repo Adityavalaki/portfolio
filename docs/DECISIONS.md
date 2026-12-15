@@ -34,3 +34,21 @@ Chosen: 2
 Why: free, and it fits the race theme. The spiral needs fictional campaign photos that say nothing about Aditya.
 Trade-off: no bespoke video.
 Revisit if: a plan is bought.
+
+## D-005: Racing suit and helmet as two aligned pictures
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: Aditya asked for a racing suit and helmet over the portrait, with the photo showing in a circle on hover.
+Options:   1) draw the suit in SVG  2) a 3D model  3) generated pictures lined up with the real photo
+Chosen: 3 (Canva image generation, then cut out and aligned with OpenCV)
+Why: it has to look like the same person in the same pose, or the lens shows a mismatch. The suit picture keeps the real head.
+Trade-off: 126 KB more on first load, and the suit is not a real photo.
+Revisit if: a real photo in a suit exists. It must match the 960x1056 frame.
+
+## D-006: A circuit and car as the page-wide motion
+Date: 2026-12-15   Model: Claude Opus 5.5
+Context: the motion should run through the whole page, related to the road but not the same.
+Options:   1) the WebGL road behind every section  2) an SVG circuit in the margins, road only at the start and end
+Chosen: 2
+Why: trails behind long text hurt reading and cost battery. The margins and section gaps are empty.
+Trade-off: on phones the margin is 16px, so the track and car are small.
+Revisit if: the section padding or page margins change a lot.

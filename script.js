@@ -143,6 +143,142 @@
     });
   }
 
+  /* ---------- the portrait: suit up, then a lens shows the photo under the suit ---------- */
+  var suit = $('#suit');
+  if (suit) {
+    var lens = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0, raf: 0, timer: 0 };
+    var lensDraw = function () {
+      var k = reduce ? 1 : 0.2;
+      lens.x += (lens.tx - lens.x) * k;
+      lens.y += (lens.ty - lens.y) * k;
+      lens.r += (lens.tr - lens.r) * (reduce ? 1 : 0.16);
+      var still = Math.abs(lens.tr - lens.r) + Math.abs(lens.tx - lens.x) + Math.abs(lens.ty - lens.y) < 0.5;
+      if (still) { lens.x = lens.tx; lens.y = lens.ty; lens.r = lens.tr; }
+      suit.style.setProperty('--x', lens.x.toFixed(1) + 'px');
+      suit.style.setProperty('--y', lens.y.toFixed(1) + 'px');
+      suit.style.setProperty('--r', lens.r.toFixed(1) + 'px');
+      suit.classList.toggle('is-lens', lens.r > 1);
+      lens.raf = still ? 0 : requestAnimationFrame(lensDraw);
+    };
+    var lensTo = function (x, y, open) {
+      if (open && lens.r < 1) { lens.x = x; lens.y = y; } // open where the pointer is, do not fly in
+      lens.tx = x;
+      lens.ty = y;
+      lens.tr = open ? suit.clientWidth * 0.21 : 0;
+      if (!lens.raf) lens.raf = requestAnimationFrame(lensDraw);
+    };
+    var lensAt = function (e) {
+      var r = suit.getBoundingClientRect();
+      clearTimeout(lens.timer);
+      lensTo(e.clientX - r.left, e.clientY - r.top, true);
+    };
+    var lensClose = function () { lensTo(lens.tx, lens.ty, false); };
+    // Suit up only when both pictures can be shown; until then, or if one fails, the plain photo stays.
+    Promise.all($$('.suit__on, .suit__race', suit).map(function (img) { return img.decode(); })).then(function () {
+      suit.classList.add('is-suited');
+      suit.addEventListener('pointermove', lensAt);
+      suit.addEventListener('pointerdown', lensAt);
+      suit.addEventListener('pointerleave', function (e) { // a finger covers what it touches, so hold the view a moment
+        clearTimeout(lens.timer);
+        lens.timer = setTimeout(lensClose, e.pointerType === 'mouse' ? 0 : 1500);
+      });
+      $('.suit__race', suit).addEventListener('animationend', function () { // one glimpse, so people know to try it
+        if (reduce || lens.r || lens.raf) return;
+        lensTo(suit.clientWidth * 0.51, suit.clientHeight * 0.34, true);
+        lens.timer = setTimeout(lensClose, 1300);
+      });
+    }, function () {});
+  }
+
+  /* ---------- the circuit: a track down the margins, a car that follows the scroll ---------- */
+  var main = $('#main');
+  var back = $('.back');
+  var figures = $('.figures');
+  if (main && back && figures && 'ResizeObserver' in window) {
+    var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'circuit');
+    svg.setAttribute('aria-hidden', 'true');
+    main.insertBefore(svg, main.firstChild);
+    var lane, points, length, car, done, tail, at = 0, carRaf = 0, carLast = 0;
+
+    var build = function () {
+      var W = main.clientWidth;
+      var top = figures.offsetTop + figures.offsetHeight;
+      var H = back.offsetTop - top;
+      var margin = $('.sec__head').getBoundingClientRect().left;
+      var w = Math.min(44, margin * 0.42);       // track width: always inside the margin, clear of the text
+      var o = w / 2 + 2;                         // kerbs hug the outside of each corner
+      var left = margin / 2, right = W - left;
+      var d = 'M' + left + ' 0', kerbs = '', x = left;
+      $$('.sec').forEach(function (s) {          // cross to the other side in the empty band above each section
+        var gap = parseFloat(getComputedStyle(s).paddingTop);
+        var mid = s.offsetTop - top + gap / 2;
+        var r = Math.min(gap * 0.42, 60);
+        var to = x === left ? right : left, dir = to > x ? 1 : -1;
+        d += ' V' + (mid - r) + ' Q' + x + ' ' + mid + ' ' + (x + dir * r) + ' ' + mid +
+             ' H' + (to - dir * r) + ' Q' + to + ' ' + mid + ' ' + to + ' ' + (mid + r);
+        kerbs += 'M' + (x - dir * o) + ' ' + (mid - r) + ' Q' + (x - dir * o) + ' ' + (mid + o) + ' ' + (x + dir * r) + ' ' + (mid + o) +
+                 'M' + (to - dir * r) + ' ' + (mid - o) + ' Q' + (to + dir * o) + ' ' + (mid - o) + ' ' + (to + dir * o) + ' ' + (mid + r);
+        x = to;
+      });
+      d += ' V' + H;
+      svg.setAttribute('width', W);
+      svg.setAttribute('height', H);
+      svg.style.top = top + 'px';
+      var path = function (cls, data, width) { return '<path class="circuit__' + cls + '" d="' + data + '"' + (width ? ' stroke-width="' + width + '"' : '') + '/>'; };
+      var kerbW = Math.max(2, w * 0.13);
+      svg.innerHTML = path('edge', d, w + 3) + path('road', d, w) + path('mid', d) +
+        path('kerb', kerbs, kerbW) + path('kerb--red', kerbs, kerbW) +
+        (reduce ? '' : path('done', d) + path('tail', d, Math.max(3, w * 0.16)) +
+        // the car is drawn for a 44px track, pointing right
+        '<g class="circuit__car"><g transform="scale(' + Math.max(0.42, w / 44) + ')">' +
+        '<rect x="-25" y="-12" width="6" height="24" rx="1"/><rect x="21" y="-13" width="5" height="26" rx="1"/>' +
+        '<rect x="-20" y="-13" width="13" height="6" rx="2"/><rect x="-20" y="7" width="13" height="6" rx="2"/>' +
+        '<rect x="9" y="-12" width="10" height="5" rx="2"/><rect x="9" y="7" width="10" height="5" rx="2"/>' +
+        '<path d="M-20 -4 L-8 -7 L4 -6 L24 -2 V2 L4 6 L-8 7 L-20 4 Z"/><circle cx="-1" cy="0" r="3.2"/></g></g>');
+      if (reduce) return;                        // reduced motion: the track is drawn, nothing drives
+      lane = $('.circuit__road', svg);
+      done = $('.circuit__done', svg);
+      tail = $('.circuit__tail', svg);
+      car = $('.circuit__car', svg);
+      length = lane.getTotalLength();
+      points = [];
+      for (var l = 0; l <= length; l += 8) points.push(lane.getPointAtLength(l).y);
+      at = Math.min(at, length);
+      drive();
+    };
+
+    // The lap distance whose height on the page matches the reader's eye line.
+    var goal = function () {
+      var y = (window.scrollY || 0) + window.innerHeight * 0.55 - parseFloat(svg.style.top);
+      var lo = 0, hi = points.length - 1;        // height never decreases along the track, so halve towards it
+      while (lo < hi) { var m = (lo + hi + 1) >> 1; if (points[m] <= y) lo = m; else hi = m - 1; }
+      return lo * 8;
+    };
+    var step = function (now) {
+      var dt = Math.min(0.05, (now - carLast) / 1000);
+      carLast = now;
+      var want = goal();
+      var move = (want - at) * (1 - Math.exp(-5 * dt));
+      at = Math.abs(want - at) < 0.5 ? want : at + move;
+      var p = lane.getPointAtLength(at);
+      var a = lane.getPointAtLength(Math.max(0, at - 4)), b = lane.getPointAtLength(Math.min(length, at + 4));
+      car.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(1) + ')');
+      done.setAttribute('stroke-dasharray', at.toFixed(1) + ' ' + length);
+      var glow = Math.min(at, 26 + Math.abs(move) * 9); // the light trail grows with speed
+      tail.setAttribute('stroke-dasharray', glow.toFixed(1) + ' ' + length);
+      tail.setAttribute('stroke-dashoffset', (glow - at).toFixed(1));
+      carRaf = at === want && glow <= 26 ? 0 : requestAnimationFrame(step);
+    };
+    var drive = function () {
+      if (carRaf || !points) return;
+      carLast = performance.now();
+      carRaf = requestAnimationFrame(step);
+    };
+    new ResizeObserver(build).observe(main);     // also fires once now, and again when fonts change the layout
+    if (!reduce) window.addEventListener('scroll', drive, { passive: true });
+  }
+
   /* ---------- reveals ---------- */
   var rv = $$('.rv');
   var fig = $('.tech__fig');

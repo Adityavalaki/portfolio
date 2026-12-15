@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-15 (second change) — model: Claude Opus 5.5
+- Done: racing suit and helmet over the portrait with a hover lens; circuit and car down the page; light streaks; road behind the contact section.
+- In progress: nothing.
+- Broken or risky: the suit and helmet pictures are AI-generated. Not tried on a real phone, Safari or Firefox.
+- Next: try it on a real phone; write defense/portfolio-site.md in Aditya's own words; then merge to main.
+- Do not touch: suit.webp, race.webp and cover.webp share one 960x1056 frame. Change one and the lens no longer lines up.
+
 ## 2026-12-15 — model: Claude Opus 5.5
 - Done: Hyperspeed road as the cover background; load, scroll and reveal motion from the MotionSites "Pitwall" spec; docs scaffolded.
 - In progress: racing-suit portrait with a hover lens, and page-wide motion.
