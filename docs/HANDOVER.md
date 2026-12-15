@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-15 (eighth change) — model: Claude Opus 5.5
+- Done: two projects added, F1 Race Strategy Analysis (06) and Pawport (07); the cover now counts 07 projects.
+- In progress: nothing.
+- Broken or risky: Pawport's links still carry the old repo name in their addresses (ASSUMPTIONS 11). Real sponsor logos (ASSUMPTIONS 9). Not tried on a real phone, Safari or Firefox.
+- Next: rename that repo and its Vercel address, then update the two links; try a real phone; write defense/portfolio-site.md in Aditya's own words; then merge to main.
+- Do not touch: the project count sits in index.html and in tests/cover.check.cjs. Change both together.
+
 ## 2026-12-15 (seventh change) — model: Claude Opus 5.5
 - Done: the scrolling pauses are fixed, in style.css only (bugs/BUG-001.md).
 - In progress: nothing.

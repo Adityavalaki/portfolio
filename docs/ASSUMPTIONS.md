@@ -13,3 +13,5 @@
 | 8 | On touch screens, a tap opens the helmet and it closes after 1.5 s | unverified | Aditya described hover only; try it on a phone |
 | 9 | Real sponsor logos on the suit (Red Bull, TAG Heuer, Pirelli and others) are fine on a public site, though they could suggest a link that does not exist | unverified | Aditya decides before merging |
 | 10 | Blue means "more than half a screen ahead of the car" | unverified | Aditya scrolls the page |
+| 11 | "Pawport" suits the puppy site. The page says it was built from a reference design; its links still show the repo name puppy-website-clone | unverified | ask |
+| 12 | The F1 figures on the page (59 races, 72% against 31%, 4.99 laps, 19%) are the project's own | verified | results.md in that repo, checked 2026-12-15; the analysis was not rerun |

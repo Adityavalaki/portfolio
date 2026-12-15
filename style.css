@@ -362,7 +362,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
 .item { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: 16px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
 .item__n { font-stretch: 125%; font-weight: 800; font-size: 22px; line-height: 1.2; color: var(--red); font-variant-numeric: tabular-nums; }
-.item__body { display: grid; gap: 10px; }
+.item__body { display: grid; gap: 10px; align-content: start; }
 .item__title { font-stretch: 112%; font-weight: 800; font-size: 26px; line-height: 1.1; text-transform: uppercase; transition: color 0.2s; }
 .item:hover .item__title { color: var(--red); }
 .item__body p { color: var(--ink-2); }

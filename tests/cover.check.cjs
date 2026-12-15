@@ -33,7 +33,7 @@ const { chromium } = require('playwright-core');
   assert(!await moves(page), 'the pause button freezes it');
   await page.evaluate(() => document.querySelector('.figures').scrollIntoView({ behavior: 'instant', block: 'center' }));
   await page.waitForTimeout(1500);
-  assert.deepStrictEqual(await page.$$eval('.figures__v', els => els.map(e => e.textContent)), ['05', '03', '2023'], 'count-ups end on the real numbers');
+  assert.deepStrictEqual(await page.$$eval('.figures__v', els => els.map(e => e.textContent)), ['07', '03', '2023'], 'count-ups end on the real numbers');
 
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   const suit = await (await page.$('#suit')).boundingBox();
