@@ -289,13 +289,13 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
 .runner [data-flag='finish'] { --flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25.4' height='24' viewBox='0 0 2 2' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23f7f7f4' d='M0 0h2v2H0z'/%3E%3Cpath fill='%23111214' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/svg%3E"); }
 .runner__lap { font-family: var(--f-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
 .runner__lap:not(:empty)::after { content: ' ·'; }
-.runner__msg { position: absolute; right: 16px; top: 100%; margin: 8px 0 0; padding: 9px 16px 10px 14px; max-width: 320px; background: #111214; color: #edeeea; border-left: 4px solid #f7f7f4; line-height: 1.3; box-shadow: 0 6px 14px rgba(17, 18, 20, 0.35); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 0.35s, transform 0.35s; }
-.runner__msg.is-on { opacity: 1; transform: none; }
-.runner__msg[data-flag='green'] { border-left-color: #12a150; }
-.runner__msg[data-flag='vsc'] { border-left-color: #ffd21f; }
-.runner__msg[data-flag='blue'] { border-left-color: #1f6bff; }
-.runner__msg b { display: block; font-size: 12px; font-weight: 800; font-stretch: 125%; letter-spacing: 0.1em; text-transform: uppercase; }
-.runner__msg span { font-family: var(--f-text); font-size: 15px; }
+.car-msg { position: fixed; z-index: 30; right: 24px; bottom: 26px; margin: 0; padding: 7px 12px 8px 10px; max-width: 240px; background: #111214; color: #edeeea; border-left: 3px solid #f7f7f4; line-height: 1.25; box-shadow: 0 4px 10px rgba(17, 18, 20, 0.3); opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.35s, transform 0.35s; }
+.car-msg.is-on { opacity: 1; transform: none; }
+.car-msg[data-flag='green'] { border-left-color: #12a150; }
+.car-msg[data-flag='vsc'] { border-left-color: #ffd21f; }
+.car-msg[data-flag='blue'] { border-left-color: #1f6bff; }
+.car-msg b { display: block; font-size: 10px; font-weight: 800; font-stretch: 125%; letter-spacing: 0.1em; text-transform: uppercase; }
+.car-msg span { font-family: var(--f-text); font-size: 13px; }
 
 /* load: the cover assembles once the intro lifts (.go). Fill is backwards only, so the
    scroll-linked transforms in script.js own the title again when it has landed. */
@@ -500,7 +500,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
   .radio__bars { height: 20px; margin: 6px 0; }
   .radio__text { font-size: 15px; line-height: 1.35; }
   .stage__pin { width: 22px; height: 22px; font-size: 11px; }
-  .runner__msg { max-width: 230px; }
+  .car-msg { right: 10px; bottom: 24px; max-width: 200px; }
   .runner__sec { font-size: 11px; }
   .runner__lap { display: none; }
 }
@@ -531,7 +531,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
   .back { background: #fff; color: #000; }
   .js .rv, .draws .callout { opacity: 1; transform: none; transition: none; }
   .draws .part > * { stroke-dashoffset: 0; fill-opacity: 1; transition: none; }
-  .road, .road__pause, .circuit, .stage, .suit__liquid, .suit__helmet { display: none !important; }
+  .road, .road__pause, .circuit, .car-msg, .stage, .suit__liquid, .suit__helmet { display: none !important; }
   .tech__fig.has-3d .car { display: block; }
   .js .sec__head .sec__no, .js .sec__head .sec__name, .js .sec__head::after { opacity: 1; transform: none; }
   .mast, .cover { --ink: #111214; --paper: #fff; --mute: #5b6067; --rule: #c5c8c2; --red: #c62d17; }
