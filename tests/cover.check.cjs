@@ -46,7 +46,7 @@ const { chromium } = require('playwright-core');
   await page.waitForTimeout(2500);
   assert(!await revealed(), 'the helmet comes back after the pointer leaves');
 
-  const flag = () => page.$eval('.flag', el => el.dataset.flag);
+  const flag = () => page.$eval('#runnerFlag', el => el.dataset.flag);
   await page.mouse.move(700, 500);
   for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 50); await page.waitForTimeout(100); }
   assert.strictEqual(await flag(), 'green', 'green while scrolling at reading speed');

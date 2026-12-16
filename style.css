@@ -280,27 +280,22 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
 .circuit__done { stroke: var(--red-block); stroke-width: 2; }
 .circuit__tail { stroke: var(--red-block); stroke-linecap: round; opacity: 0.55; }
 
-/* race control: a flag that answers the scrolling (script.js) */
-.flag { position: fixed; z-index: 30; right: 24px; bottom: 26px; display: flex; flex-direction: row-reverse; align-items: center; transform: translateY(170%); pointer-events: none; }
-.flag.is-up { transform: none; animation: hoist 0.5s cubic-bezier(0.2, 1.3, 0.4, 1); }
-@keyframes hoist { from { transform: translateY(170%); } }
-.flag__cloth { position: relative; flex: none; display: flex; width: 76px; height: 48px; margin-left: 5px; }
-.flag__cloth::before { content: ''; position: absolute; left: -5px; top: -5px; bottom: -20px; width: 5px; border-radius: 3px; background: linear-gradient(90deg, #8d9299, #f2f3f0 45%, #6d7278); }
-.flag__cloth i { flex: none; width: 2px; background: var(--flag) calc(var(--i) * -2px) 0 / 25.4px 24px; animation: wave 1.1s ease-in-out calc(var(--i) * -0.038s) infinite alternate; transform-origin: left; }
-@keyframes wave { from { transform: translateY(calc(var(--i) * -0.15px)); filter: brightness(1.14); } to { transform: translateY(calc(var(--i) * 0.15px)); filter: brightness(0.8); } }
-.flag[data-flag='green'] { --flag: #12a150; }
-.flag[data-flag='vsc'] { --flag: #ffd21f; }
-.flag[data-flag='blue'] { --flag: #1f6bff; }
-.flag[data-flag='finish'] { --flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25.4' height='24' viewBox='0 0 2 2' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23f7f7f4' d='M0 0h2v2H0z'/%3E%3Cpath fill='%23111214' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/svg%3E"); }
-.flag[data-flag='blue'] i { animation-duration: 0.45s; }
-/* the shadow is on the text only: as a filter on .flag, the waving cloth would redraw it every frame */
-.flag p { box-shadow: 0 6px 14px rgba(17, 18, 20, 0.35); margin-right: 14px; padding: 9px 16px 10px 14px; max-width: 320px; background: #111214; color: #edeeea; border-left: 4px solid #f7f7f4; line-height: 1.3; transition: opacity 0.35s, transform 0.35s; }
-.flag[data-flag='green'] p { border-color: #12a150; }
-.flag[data-flag='vsc'] p { border-color: #ffd21f; }
-.flag[data-flag='blue'] p { border-color: #1f6bff; }
-.flag b { display: block; font-size: 12px; font-weight: 800; font-stretch: 125%; letter-spacing: 0.1em; text-transform: uppercase; }
-.flag span { font-family: var(--f-text); font-size: 15px; }
-.flag.is-quiet p { opacity: 0; transform: translateX(16px); }
+/* race control: the flag colour answers the scrolling, the message folds away (script.js) */
+.runner__center { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; }
+.runner__flag { flex: none; width: 18px; height: 13px; border: 1px solid var(--ink); background: var(--flag, #8d9299) center / 100% 100%; }
+.runner [data-flag='green'] { --flag: #12a150; }
+.runner [data-flag='vsc'] { --flag: #ffd21f; }
+.runner [data-flag='blue'] { --flag: #1f6bff; }
+.runner [data-flag='finish'] { --flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25.4' height='24' viewBox='0 0 2 2' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23f7f7f4' d='M0 0h2v2H0z'/%3E%3Cpath fill='%23111214' d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/svg%3E"); }
+.runner__lap { font-family: var(--f-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
+.runner__lap:not(:empty)::after { content: ' ·'; }
+.runner__msg { position: absolute; right: 16px; top: 100%; margin: 8px 0 0; padding: 9px 16px 10px 14px; max-width: 320px; background: #111214; color: #edeeea; border-left: 4px solid #f7f7f4; line-height: 1.3; box-shadow: 0 6px 14px rgba(17, 18, 20, 0.35); opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity 0.35s, transform 0.35s; }
+.runner__msg.is-on { opacity: 1; transform: none; }
+.runner__msg[data-flag='green'] { border-left-color: #12a150; }
+.runner__msg[data-flag='vsc'] { border-left-color: #ffd21f; }
+.runner__msg[data-flag='blue'] { border-left-color: #1f6bff; }
+.runner__msg b { display: block; font-size: 12px; font-weight: 800; font-stretch: 125%; letter-spacing: 0.1em; text-transform: uppercase; }
+.runner__msg span { font-family: var(--f-text); font-size: 15px; }
 
 /* load: the cover assembles once the intro lifts (.go). Fill is backwards only, so the
    scroll-linked transforms in script.js own the title again when it has landed. */
@@ -504,12 +499,10 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
   .radio { top: auto; bottom: 12px; left: 12px; width: calc(100% - 24px); padding: 12px 14px; }
   .radio__bars { height: 20px; margin: 6px 0; }
   .radio__text { font-size: 15px; line-height: 1.35; }
-  .flag { right: 10px; bottom: 24px; }
-  .colophon { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } /* room for the finish flag */
-  .flag__cloth { margin: 0 -19px 0 -14px; transform: scale(0.62); } /* the margin is narrow here: keep the text clear */
   .stage__pin { width: 22px; height: 22px; font-size: 11px; }
-  .flag p { max-width: 230px; }
+  .runner__msg { max-width: 230px; }
   .runner__sec { font-size: 11px; }
+  .runner__lap { display: none; }
 }
 @media (max-width: 760px) {
   .results thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -538,7 +531,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; } /* clip: name
   .back { background: #fff; color: #000; }
   .js .rv, .draws .callout { opacity: 1; transform: none; transition: none; }
   .draws .part > * { stroke-dashoffset: 0; fill-opacity: 1; transition: none; }
-  .road, .road__pause, .circuit, .flag, .stage, .suit__liquid, .suit__helmet { display: none !important; }
+  .road, .road__pause, .circuit, .stage, .suit__liquid, .suit__helmet { display: none !important; }
   .tech__fig.has-3d .car { display: block; }
   .js .sec__head .sec__no, .js .sec__head .sec__name, .js .sec__head::after { opacity: 1; transform: none; }
   .mast, .cover { --ink: #111214; --paper: #fff; --mute: #5b6067; --rule: #c5c8c2; --red: #c62d17; }

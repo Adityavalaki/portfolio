@@ -50,6 +50,7 @@
   var runner = $('#runner');
   var runnerSec = $('#runnerSec');
   var runnerBar = $('#runnerBar');
+  var runnerLap = $('#runnerLap');
   var cover = $('.cover');
   var drift = $$('[data-drift]');
   var photo = $('[data-parallax]');
@@ -81,7 +82,7 @@
     var current = null;
     var probe = y + vh * 0.35;
     sections.forEach(function (s) { if (s.getBoundingClientRect().top + y <= probe) current = s; });
-    var label = current ? pad(current.dataset.n) + ' · ' + current.dataset.name : 'Cover';
+    var label = current ? current.dataset.name : 'Cover';
     if (runnerSec && runnerSec.textContent !== label) {
       runnerSec.textContent = label;
       if (!reduce && runnerSec.animate) { // the new label rolls in from the side the reader is heading to
@@ -89,6 +90,8 @@
           { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
       }
     }
+    var lap = current ? 'LAP ' + (sections.indexOf(current) + 1) + '/' + sections.length : '';
+    if (runnerLap && runnerLap.textContent !== lap) runnerLap.textContent = lap;
     lastY = y;
 
     if (reduce) return;
@@ -155,27 +158,23 @@
     blue: ['Blue flag', 'Too fast! Slow down and stay with the car.'],
     finish: ['Chequered flag', 'That is the finish. Thanks for the drive.']
   };
-  var flag = doc.createElement('div');
-  flag.className = 'flag';
-  flag.setAttribute('aria-hidden', 'true'); // decoration: it only comments on the scrolling
-  flag.innerHTML = '<div class="flag__cloth">' + new Array(39).join(0).split('').map(function (_, i) { return '<i style="--i:' + i + '"></i>'; }).join('') + '</div><p><b></b><span></span></p>';
-  doc.body.appendChild(flag);
+  var flagChip = $('#runnerFlag');
+  var flagMsg = $('#runnerMsg');
   var flagQuiet = 0;
   function showFlag(name) {
-    if (flag.dataset.flag === name) return;
-    flag.dataset.flag = name;
-    $('b', flag).textContent = FLAGS[name][0];
-    $('span', flag).textContent = FLAGS[name][1];
-    flag.classList.remove('is-quiet', 'is-up');
-    void flag.offsetWidth;                  // restart the hoist
-    flag.classList.add('is-up');
+    if (flagChip.dataset.flag === name) return;
+    flagChip.dataset.flag = name;
+    flagMsg.dataset.flag = name;
+    $('b', flagMsg).textContent = FLAGS[name][0];
+    $('span', flagMsg).textContent = FLAGS[name][1];
+    flagMsg.classList.add('is-on');
     clearTimeout(flagQuiet);                // the message folds away so it never sits on the text for long
-    flagQuiet = setTimeout(function () { flag.classList.add('is-quiet'); }, 4500);
+    flagQuiet = setTimeout(function () { flagMsg.classList.remove('is-on'); }, 4500);
   }
   var moving = false, stopped = 0, late = false;
   var lag = function () { return 0; };      // px of page between the reader and the car; the circuit fills this in
   function raceControl() {
-    if (!moving && !flag.dataset.flag) return;
+    if (!moving && !flagChip.dataset.flag) return;
     var vh = window.innerHeight;
     late = lag() > vh * (late ? 0.15 : 0.5); // out of sight is late; back beside the reader is not
     showFlag(late ? 'blue' : back && back.getBoundingClientRect().top < vh * 0.5 ? 'finish' : moving ? 'green' : 'vsc');
