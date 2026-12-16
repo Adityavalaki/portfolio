@@ -3,6 +3,13 @@ Lane: B (real users): public portfolio with a contact form; recruiters would not
 Read first: ARCHITECTURE.md, CONSTRAINTS.md
 
 <!-- Newest entry on top. Five lines, every session. -->
+## 2026-12-16 — model: Claude Haiku 5.5, then Claude Opus 5.5
+- Done: the race flag is a still flag in the top bar with a lap count; its message is smaller, in the bottom right corner (D-015). Both are on main.
+- In progress: nothing.
+- Broken or risky: main went ahead before defense/portfolio-site.md was written. The live site was not checked after the push. Pawport's links (ASSUMPTIONS 11) and real sponsor logos (ASSUMPTIONS 9) are still open. Not tried on a real phone, Safari or Firefox.
+- Next: check the live site; try a real phone; write defense/portfolio-site.md in Aditya's own words.
+- Do not touch: #runnerMsg must stay outside .runner. The bar slides with a transform, which would drag the fixed message along with it.
+
 ## 2026-12-15 (eighth change) — model: Claude Opus 5.5
 - Done: two projects added, F1 Race Strategy Analysis (06) and Pawport (07); the cover now counts 07 projects.
 - In progress: nothing.

@@ -16,6 +16,8 @@
 1. `script.js: build()` draws the track from the section positions, and again whenever the page changes size.
 2. On scroll, `goal()` finds the point on the track at 55% of the window height; `step()` drives the car there at no more than its top speed.
 3. `raceControl()` picks the flag: green while scrolling, VSC when stopped, blue when the car is over half a screen behind, chequered at the end.
+4. `showFlag()` colours the flag in the top bar (`#runnerFlag`) and shows the message in the bottom right corner (`#runnerMsg`), which folds away after 4.5 s.
+5. `update()` writes the lap and the section name in the top bar. Laps are counted from the sections with `data-n`, so a new section changes the total by itself.
 
 ## 3D car
 1. `car3d.js: start()` builds the car while the visitor reads the cover. The engine cover is closed, with a window; it lifts when the power unit is called.
