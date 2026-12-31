@@ -15,3 +15,5 @@
 | 10 | Blue means "more than half a screen ahead of the car" | unverified | Aditya scrolls the page |
 | 11 | "Pawport" suits the puppy site. The page says it was built from a reference design; its links still show the repo name puppy-website-clone | unverified | ask |
 | 12 | The F1 figures on the page (59 races, 72% against 31%, 4.99 laps, 19%) are the project's own | verified | results.md in that repo, checked 2026-12-15; the analysis was not rerun |
+| 13 | "LAP 2/4 ........" meant the lap, then the page name, with a dot between them and not a row of dots | unverified | ask |
+| 14 | The lap total is the real number of sections, 5, not the 4 in the mockup | unverified | ask |

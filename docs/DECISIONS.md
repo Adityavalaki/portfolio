@@ -62,7 +62,7 @@ Why: a small fluid simulation carries the opening, so the stroke bends, thins to
 Trade-off: needs WebGL 2 with half-float textures. Without it the helmet fades on hover.
 Revisit if: the helmet should be what hovering reveals, with the face at rest. Then swap which layer the stroke cuts.
 
-## D-008: Race flags react to scrolling, and the car has a top speed
+## D-008: Race flags react to scrolling, and the car has a top speed (the flag's place and look: D-015)
 Date: 2026-12-15   Model: Claude Opus 5.5
 Context: the car should move as the reader scrolls, fall behind a fast reader, and flags should say so.
 Options:   1) judge by scroll speed  2) judge by the distance between reader and car
@@ -127,3 +127,13 @@ Chosen: 2 for the top bar and the flag; for the portrait's glow, will-change, wh
 Why: the browser skips what it cannot see, so drawing effects early behind the loader is not reliable. The replacements look nearly the same.
 Trade-off: the top bar is solid, no longer slightly see-through; the waving cloth has no shadow, its message still has one.
 Revisit if: a new effect brings a pause back.
+
+## D-015: The flag in the top bar, its message by the car
+Date: 2026-12-16   Model: Claude Haiku 5.5, then Claude Opus 5.5 (written after the change)
+Context: Aditya wanted the waving flag out of the bottom right corner and in the top bar, without the waving. When it changes colour is still D-008.
+Options:   1) a still flag  2) a lap counter  3) a sector bar  4) a flag button that opens a note  5) start lights  6) 1 and 2 together
+Chosen: 6, as "LAP 2/5 · EXPERIENCE". The lap replaces the section number.
+The message was first placed under the top bar. Aditya had it moved back to the bottom right corner, smaller.
+Why: Aditya's choice from a mockup of all the ideas. The flag and the lap answer two questions at a glance: how am I driving, and how far along am I.
+Trade-off: the flag and its message are now in two places. The top bar is hidden over the cover, so there only the message shows. Up to 900px wide the lap is hidden to save room.
+Revisit if: readers do not connect the message with the flag.
